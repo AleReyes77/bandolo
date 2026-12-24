@@ -48,6 +48,7 @@ pub async fn home(State(state): State<AppState>, arrival: Arrival) -> PublicPage
             "La Casa del Mattarello, pasta de Abruzzo extendida a mano",
             "Restaurante de pasta en Elice, Abruzzo. La masa se abre con rodillo y se pide por metros: 3, 7 o 12.",
         )
+        .await?
         .arriving(arrival),
         dishes: &DISHES,
         menus: Menu::ALL,
@@ -80,6 +81,7 @@ pub async fn menu(State(state): State<AppState>, arrival: Arrival) -> PublicPage
             "La carta, por metros | La Casa del Mattarello",
             "Los doce platos de la casa, con sus vinos, alérgenos y precios.",
         )
+        .await?
         .arriving(arrival),
         dishes: &DISHES,
         menus: Menu::ALL,
@@ -100,6 +102,7 @@ struct PrivacyPage {
 pub async fn privacy(State(state): State<AppState>, arrival: Arrival) -> PublicPage {
     let shell =
         Shell::new(&state, "texto", "/privacidad", "Privacidad | La Casa del Mattarello", "Qué datos guardamos.")
+            .await?
             .arriving(arrival);
     Ok((VARY, Html(PrivacyPage { shell, address: ADDRESS, phone: PHONE }.render()?)))
 }
@@ -116,18 +119,16 @@ struct ReservationPage {
 
 /// Solo se cancela lo que está confirmado y todavía no empieza.
 fn can_cancel(reservation: &Reservation) -> bool {
-    let booking = &reservation.booking;
-    let now = calendar::now();
-    let started = booking.date < now.date()
-        || (booking.date == now.date() && i32::from(booking.start.index()) * 30 <= i32::from(now.hour()) * 60);
-    reservation.status == Status::Confirmada && !started
+    reservation.status == Status::Confirmada && !reservation.booking.has_started(&calendar::now())
 }
 
 pub async fn reservation(State(state): State<AppState>, Path(code): Path<String>) -> Page {
     let saved = state.store.reservation(&code).await?;
     let title = if saved.status == Status::Cancelada { "Reserva cancelada" } else { "Tu reserva" };
     let page = ReservationPage {
-        shell: Shell::new(&state, "reserva", "/", &format!("{title} | La Casa del Mattarello"), "Tu mesa.").private(),
+        shell: Shell::new(&state, "reserva", "/", &format!("{title} | La Casa del Mattarello"), "Tu mesa.")
+            .await?
+            .private(),
         can_cancel: can_cancel(&saved),
         reservation: saved.into(),
         address: ADDRESS,

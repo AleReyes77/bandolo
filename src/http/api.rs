@@ -48,10 +48,16 @@ pub async fn calendar(
     let now = calendar::now();
     let today = now.date();
     let last = today.saturating_add(i64::try_from(HORIZON_DAYS).unwrap_or(0).days());
-    let taken = state.store.taken_between(today, last).await?;
+    let (taken, closed) =
+        tokio::try_join!(state.store.taken_between(today, last), state.store.closed_between(today, last))?;
     let nothing = Taken::new();
     let days = calendar::bookable_days(&now)
-        .map(|date| view::day(date, party, menu, taken.get(&date).unwrap_or(&nothing), &now))
+        .map(|date| {
+            if closed.contains(&date) {
+                return view::closed_day(date);
+            }
+            view::day(date, party, menu, taken.get(&date).unwrap_or(&nothing), &now)
+        })
         .collect();
     Ok(Json(days))
 }
@@ -70,6 +76,9 @@ pub async fn hours(
 ) -> Result<Json<Vec<Hour>>, AppError> {
     let Query(HoursQuery { date, party, menu }) = query?;
     let party = check_party(party)?;
+    if state.store.closure_on(date).await?.is_some() {
+        return Ok(Json(Vec::new()));
+    }
     let taken = state.store.taken_between(date, date).await?.remove(&date).unwrap_or_default();
     Ok(Json(view::hours(date, party, menu, &taken, &calendar::now())))
 }

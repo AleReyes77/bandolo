@@ -19,7 +19,22 @@ npm start     # http://localhost:5560
 
 Hace falta [Rust](https://rustup.rs) y [Node.js](https://nodejs.org) 20 o posterior. La base de datos se crea sola en `data/`.
 
-El panel del restaurante está en `/admin`. En desarrollo, la terminal muestra una clave nueva en cada arranque.
+El panel del restaurante está en `/admin`. En desarrollo, la terminal muestra una clave nueva en cada arranque. Desde ahí se puede:
+
+- ver las reservas de cada día, con los asientos ocupados y el ingreso previsto, y cambiar su estado
+- cerrar un día y volver a abrirlo
+- atender la lista de espera
+- buscar a una persona por nombre, correo, teléfono o código, y corregir o borrar sus datos
+
+### Verlo con Go Live
+
+Go Live solo sirve archivos: no ejecuta Rust. Este comando guarda en `vista/` una copia del sitio, y la configuración de VS Code ya la abre:
+
+```sh
+npm run vista   # después, botón Go Live
+```
+
+En esa copia se ve todo, pero las reservas no se guardan y no hay panel. Al cambiar el código hay que repetir el comando.
 
 ## Dónde está cada cosa
 
@@ -27,6 +42,7 @@ El panel del restaurante está en `/admin`. En desarrollo, la terminal muestra u
 | --- | --- |
 | `src/domain/` | Reglas del restaurante: menús, calendario, mesas y validación. No sabe nada de web ni de base de datos |
 | `src/store/` | Consultas a SQLite |
+| `migrations/` | Las tablas de la base de datos, en orden |
 | `src/http/` | Rutas, API, panel, seguridad y límites |
 | `templates/` | HTML de cada página |
 | `web/src/scene/` | La escena 3D: recorrido de 360°, hilo, rodillo, harina, fotos y sombreadores |
@@ -45,6 +61,7 @@ Para cambiar platos o precios: `src/domain/menu.rs`. Mesas: `src/domain/room.rs`
 | Comando | Qué hace |
 | --- | --- |
 | `npm start` | Compila la interfaz y arranca el servidor |
+| `npm run vista` | Guarda una copia en `vista/` para Go Live |
 | `npm run watch` | Recompila la interfaz al guardar; se usa junto al servidor |
 | `npm test` | Pruebas de Rust |
 | `npm run lint` | Análisis con Clippy |

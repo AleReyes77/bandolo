@@ -7,6 +7,7 @@
     "start": "npm run build && node scripts/cargo.mjs run",
     "build": "node scripts/build.mjs",
     "release": "npm run build && node scripts/cargo.mjs build --release",
+    "vista": "npm run build && node scripts/cargo.mjs build && node scripts/vista.mjs",
     "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit -p web/tsconfig.json",
     "test": "node scripts/cargo.mjs test",

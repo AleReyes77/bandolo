@@ -3,9 +3,9 @@ use std::collections::HashMap;
 use jiff::civil::Date;
 use sqlx::{Row, Sqlite, SqliteConnection, Transaction, sqlite::SqliteRow};
 
-use super::{Store, StoreError, is_unique_violation, now, random_code};
+use super::{MAX_FOUND, Store, StoreError, closures::refuse_if_closed, is_unique_violation, now, random_code};
 use crate::domain::{
-    Block, Booking, Status, TABLES, Table,
+    Block, Booking, Search, Status, TABLES, Table,
     booking::Contact,
     room::{self, Taken},
 };
@@ -48,6 +48,7 @@ impl Store {
         if let Some(existing) = find(&mut tx, "idempotency_key", idempotency_key).await? {
             return Ok(existing);
         }
+        refuse_if_closed(&mut tx, booking.date).await?;
         let taken = taken_on(&mut tx, booking.date).await?;
         let blocks = booking.menu.blocks();
         let table = room::free_tables(&taken, booking.party, booking.start, blocks).next().ok_or(StoreError::Full)?;
@@ -76,6 +77,43 @@ impl Store {
             .iter()
             .map(Reservation::try_from)
             .collect()
+    }
+
+    /// Las más recientes primero. Se compara aquí y no en SQL porque `SQLite`
+    /// no sabe que «Lucía» y «lucia» son la misma persona.
+    pub async fn search(&self, search: &Search) -> Result<Vec<Reservation>, StoreError> {
+        sqlx::query("SELECT * FROM bookings ORDER BY service_date DESC, start_block DESC")
+            .fetch_all(&self.pool)
+            .await?
+            .iter()
+            .map(Reservation::try_from)
+            .filter(|saved| {
+                saved.as_ref().map_or(true, |saved| search.finds(&saved.booking.contact, Some(&saved.code)))
+            })
+            .take(MAX_FOUND)
+            .collect()
+    }
+
+    pub async fn correct(&self, code: &str, contact: &Contact, notes: &str) -> Result<(), StoreError> {
+        let changed = sqlx::query("UPDATE bookings SET name = ?, email = ?, phone = ?, notes = ? WHERE code = ?")
+            .bind(&contact.name)
+            .bind(&contact.email)
+            .bind(&contact.phone)
+            .bind(notes)
+            .bind(code)
+            .execute(&self.pool)
+            .await?;
+        if changed.rows_affected() == 0 { Err(StoreError::NotFound) } else { Ok(()) }
+    }
+
+    /// Borra la reserva sin dejar copia y dice de qué día era. Su mesa se
+    /// suelta sola: `table_blocks` se borra en cascada.
+    pub async fn erase(&self, code: &str) -> Result<Date, StoreError> {
+        let removed = sqlx::query("DELETE FROM bookings WHERE code = ? RETURNING service_date")
+            .bind(code)
+            .fetch_optional(&self.pool)
+            .await?;
+        read_date(removed.as_ref().ok_or(StoreError::NotFound)?)
     }
 
     /// Cambia el estado y, con él, suelta o vuelve a ocupar la mesa.

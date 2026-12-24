@@ -1,0 +1,4 @@
+<li>
+  <p><b>{{ it.entry.contact.name }}</b>, {{ it.people }}, {{ it.day }}. <a href="tel:{{ it.entry.contact.phone }}">{{ it.entry.contact.phone }}</a>, <a href="mailto:{{ it.entry.contact.email }}">{{ it.entry.contact.email }}</a></p>
+  <form method="post" action="/admin/espera/{{ it.entry.id }}/quitar"><button aria-label="Quitar a {{ it.entry.contact.name }} de la lista">Quitar</button></form>
+</li>

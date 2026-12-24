@@ -24,6 +24,8 @@ pub enum AppError {
     Form(#[from] Rejection),
     #[error("Esa hora se acaba de ocupar. Elige otra.")]
     Full,
+    #[error("Ese día ya no abrimos. Elige otro.")]
+    Closed,
     #[error("Vas muy rápido. Espera unos segundos y vuelve a intentarlo.")]
     TooManyRequests { retry_after: u64 },
     #[error("La solicitud no viene de este sitio.")]
@@ -37,7 +39,7 @@ impl AppError {
         match self {
             Self::NotFound => StatusCode::NOT_FOUND,
             Self::Invalid(_) | Self::Form(_) => StatusCode::UNPROCESSABLE_ENTITY,
-            Self::Full => StatusCode::CONFLICT,
+            Self::Full | Self::Closed => StatusCode::CONFLICT,
             Self::TooManyRequests { .. } => StatusCode::TOO_MANY_REQUESTS,
             Self::CrossSite => StatusCode::FORBIDDEN,
             Self::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
@@ -57,6 +59,7 @@ impl From<StoreError> for AppError {
         match error {
             StoreError::NotFound => Self::NotFound,
             StoreError::Full => Self::Full,
+            StoreError::Closed => Self::Closed,
             other => Self::Internal(other.into()),
         }
     }

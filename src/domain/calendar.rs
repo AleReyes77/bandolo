@@ -39,7 +39,7 @@ impl Block {
         (self.0..self.0 + blocks).map(Self)
     }
 
-    fn minutes(self) -> i32 {
+    pub fn minutes(self) -> i32 {
         i32::from(self.0) * 30
     }
 }
@@ -117,6 +117,8 @@ pub fn is_open(date: Date) -> bool {
     !services(date).is_empty()
 }
 
+pub const CLOSED_TODAY: &str = "Hoy cerramos";
+
 /// Lo que se sirve ese día, para el encabezado: «Hoy, cena de 19:00 a 21:30».
 pub fn today_line(date: Date) -> String {
     let hours = |service: &Service| {
@@ -124,7 +126,7 @@ pub fn today_line(date: Date) -> String {
         format!("{} de {first} a {last}", service.label().to_lowercase())
     };
     match services(date) {
-        [] => "Hoy cerramos".to_owned(),
+        [] => CLOSED_TODAY.to_owned(),
         open => format!("Hoy, {}", open.iter().map(hours).collect::<Vec<_>>().join(" y ")),
     }
 }

@@ -1,0 +1,62 @@
+{% extends "panel/base.html" %}
+{% block days %}
+<a href="/admin?fecha={{ previous }}">Día anterior</a>
+<a href="/admin?fecha={{ next }}">Día siguiente</a>
+{% endblock %}
+{% block picker %}
+<form action="/admin"><label>Ir al día <input type="date" name="fecha" value="{{ date }}"></label> <button>Ver</button></form>
+{% endblock %}
+{% block content %}
+{% match closure %}
+{% when Some(reason) %}
+<div class="panel__cierre">
+  <p><b>Día cerrado:</b> {{ reason }}.{% if active == 1 %} Queda una reserva en pie: llama para avisar.{% else if active > 1 %} Quedan {{ active }} reservas en pie: llama para avisar.{% endif %}</p>
+  <form method="post" action="/admin/dias/{{ date }}/abrir"><button>Volver a abrir</button></form>
+</div>
+{% when None %}
+{% if shifts.is_empty() %}<p class="panel__vacio">{% if open %}Todavía no hay reservas para este día.{% else %}Este día el restaurante está cerrado.{% endif %}</p>{% endif %}
+{% if closable %}
+<details class="panel__cierre">
+  <summary>Cerrar este día</summary>
+  <p>Nadie más podrá reservar. Las reservas que ya hay no se cancelan solas.</p>
+  <form method="post" action="/admin/dias/{{ date }}/cerrar"><label>Motivo <input name="reason" required maxlength="80"></label> <button>Cerrar el día</button></form>
+</details>
+{% endif %}
+{% endmatch %}
+{% for shift in shifts %}
+<section>
+  <h2>{{ shift.label }}</h2>
+  <p>{{ shift.guests }} de {{ shift.seats }} asientos. Ingreso previsto: {{ shift.revenue }}.</p>
+  <div class="panel__tabla" tabindex="0" role="region" aria-label="Reservas de {{ shift.label | lower }}">
+    <table>
+      <thead><tr><th>Hora</th><th>Mesa</th><th>Quién</th><th>Menú</th><th>Nota</th><th>Total</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for it in shift.reservations %}
+        <tr class="panel__{{ it.status.as_str() }}">
+          <td>{{ it.start }} a {{ it.end }}</td>
+          <td>{{ it.table }}, {{ it.spot }}</td>
+          <td><a href="/admin/reservas/{{ it.code }}"><b>{{ it.name }}</b></a>, {{ it.people }}<br><a href="tel:{{ it.phone }}">{{ it.phone }}</a><br><a href="mailto:{{ it.email }}">{{ it.email }}</a></td>
+          <td>{{ it.menu.metres() }} metros{% if it.pairing %}<br>con maridaje{% endif %}</td>
+          <td>{{ it.notes }}</td>
+          <td>{{ it.total }}</td>
+          <td>
+            <form method="post" action="/admin/reservas/{{ it.code }}/estado">
+              <label class="oculto" for="e-{{ it.code }}">Estado de {{ it.name }}</label>
+              <select id="e-{{ it.code }}" name="status">{% for status in statuses %}<option value="{{ status.as_str() }}"{% if *status == it.status %} selected{% endif %}>{{ status.label() }}</option>{% endfor %}</select>
+              <button>Guardar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endfor %}
+{% if !waiting.is_empty() %}
+<section>
+  <h2>Lista de espera</h2>
+  <ul>{% for it in waiting %}{% include "panel/waiting.html" %}{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}
