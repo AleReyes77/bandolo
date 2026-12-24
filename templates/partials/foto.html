@@ -1,0 +1,6 @@
+{% macro foto(name, alt, small, large, ratio_w, ratio_h, sizes, eager) %}
+<picture>
+  <source type="image/avif" srcset="/static/img/{{ name }}-{{ small }}.avif {{ small }}w, /static/img/{{ name }}-{{ large }}.avif {{ large }}w" sizes="{{ sizes }}">
+  <img src="/static/img/{{ name }}-{{ large }}.webp" srcset="/static/img/{{ name }}-{{ small }}.webp {{ small }}w, /static/img/{{ name }}-{{ large }}.webp {{ large }}w" sizes="{{ sizes }}" width="{{ ratio_w }}" height="{{ ratio_h }}" alt="{{ alt }}" decoding="async"{% if !eager %} loading="lazy"{% endif %}>
+</picture>
+{% endmacro %}

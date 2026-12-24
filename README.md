@@ -1,0 +1,77 @@
+# Bandolo
+
+Sitio de un restaurante italiano ficticio donde la pasta se pide por metros. Tiene portada en 3D, carta, reservas reales con control de mesas, lista de espera y un panel para el personal.
+
+**Rust** (Axum, SQLite, Askama) · **TypeScript** (Three.js, GSAP, Lenis)
+
+![La palabra bandolo escrita con un solo hilo de pasta](static/img/compartir.webp)
+
+## Abrirlo
+
+En VS Code: abre esta carpeta y pulsa **F5**. Compila todo, arranca el servidor y abre el navegador.
+
+Desde la terminal:
+
+```sh
+npm install   # solo la primera vez
+npm start     # http://localhost:5560
+```
+
+Hace falta [Rust](https://rustup.rs) y [Node.js](https://nodejs.org) 20 o posterior. La base de datos se crea sola en `data/`.
+
+El panel del restaurante está en `/admin`. En desarrollo, la terminal muestra una clave nueva en cada arranque.
+
+## Dónde está cada cosa
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/domain/` | Reglas del restaurante: menús, calendario, mesas y validación. No sabe nada de web ni de base de datos |
+| `src/store/` | Consultas a SQLite |
+| `src/http/` | Rutas, API, panel, seguridad y límites |
+| `templates/` | HTML de cada página |
+| `web/src/scene/` | El hilo en 3D: figuras, física y sombreadores |
+| `web/src/motion/` | Animaciones de fotos, títulos, textos y cursor |
+| `web/src/booking/` | Formulario de reserva |
+| `web/css/` | Estilos |
+| `static/` | Fotos en AVIF y WebP, video y tipografías |
+| `tests/` | Pruebas de extremo a extremo |
+
+Para cambiar platos o precios: `src/domain/menu.rs`. Mesas: `src/domain/room.rs`. Horarios y festivos: `src/domain/calendar.rs`. Los textos están en `templates/`.
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm start` | Compila la interfaz y arranca el servidor |
+| `npm run watch` | Recompila la interfaz al guardar; se usa junto al servidor |
+| `npm test` | Pruebas de Rust |
+| `npm run lint` | Análisis con Clippy |
+| `npm run typecheck` | Revisa los tipos de TypeScript |
+
+## Cómo se evita reservar dos veces la misma mesa
+
+El día se divide en medias horas y cada reserva ocupa las suyas. La base de datos tiene una clave única por mesa, día y media hora: si dos personas piden la última mesa a la vez, solo una entra y la otra recibe las horas que quedan. Un reintento con la misma clave de idempotencia devuelve la reserva ya hecha en lugar de crear otra. Hay una prueba que lanza pedidos simultáneos.
+
+## Publicarlo
+
+```sh
+npm run release   # deja el ejecutable en target/release
+```
+
+El servidor necesita el ejecutable, `dist/` y `static/`. Copia `.env.example` como `.env` y define al menos:
+
+- `APP_ENV=production`
+- `BASE_URL`, con la dirección pública
+- `ADMIN_PASSWORD`, de 16 caracteres o más
+- `TRUST_PROXY=true`, solo si hay un proxy propio delante
+
+SQLite sirve bien para un restaurante en un solo servidor. Para varios servidores a la vez habría que pasar `src/store/` a PostgreSQL; el resto no cambia.
+
+## Más
+
+- [Diseño](docs/diseno.md)
+- [Créditos de fotos, video y tipografías](docs/creditos.md)
+
+## Licencia
+
+© 2026 Alejandro Reyes. Todos los derechos reservados; el detalle está en [LICENSE](LICENSE). Las fotos, los clips, las tipografías y las bibliotecas conservan la licencia de sus autores.

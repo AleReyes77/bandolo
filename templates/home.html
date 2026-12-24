@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% import "partials/foto.html" as f %}
+{% block tone %}vino{% endblock %}
+{% block content %}
+<section class="portada" data-tono="vino" data-hilo="palabra">
+  <h1 class="portada__firma"><span class="oculto">Bandolo</span>{% include "partials/firma.svg" %}</h1>
+  <p class="portada__frase">Cocina italiana<br>de un solo hilo</p>
+  <div class="portada__lado">
+    <p>Se pide por metros. Cada metro es un plato, y el hilo no se corta.</p>
+    <a class="boton boton--lleno" href="#reservar" data-iman>Reservar mesa</a>
+  </div>
+  <a class="portada__punta" href="#bandolo">Tira de la punta</a>
+</section>
+
+<section class="definicion" id="bandolo" data-tono="vino" data-hilo="marco">
+  <div class="definicion__fija">
+    <h2 class="masa" data-masa="paso">
+      <span class="masa__linea">Bandolo es la punta</span>
+      <span class="masa__linea">de la madeja: el cabo</span>
+      <span class="masa__linea">que hay que encontrar</span>
+      <span class="masa__linea">para empezar</span>
+    </h2>
+  </div>
+</section>
+
+<section class="origen" data-tono="rosa" data-hilo="madeja">
+  <div class="origen__texto">
+    <h2 class="titulo" data-aparece>En Elice la pasta se estira hasta que da vueltas</h2>
+    <p data-aparece>En los molinos del río Fino se hace desde hace siglos la <i lang="it">mugnaia</i>: una pasta gruesa, irregular y larguísima que se tira a mano.</p>
+    <p data-aparece>Nosotros llevamos esa idea hasta el final. En Bandolo, cada ración es un solo hilo.</p>
+  </div>
+  <figure class="origen__manos tiras" data-tiras>{% call f::foto("manos", "Una mano levanta pasta fresca recién cortada", 480, 960, 960, 1440, "(max-width: 800px) 70vw, 34vw", false) %}</figure>
+  <figure class="origen__yemas" data-aparece>
+    <div class="tiras" data-tiras>{% call f::foto("yemas", "Un volcán de harina con yemas de huevo en el centro", 480, 960, 960, 1200, "(max-width: 800px) 60vw, 26vw", false) %}</div>
+    <figcaption>Harina, yemas y sal. No hay más.</figcaption>
+  </figure>
+  <figure class="origen__pueblo" data-aparece>
+    <div class="tiras" data-tiras>{% call f::foto("pueblo", "Un pueblo de Abruzzo con las montañas nevadas al fondo", 640, 1280, 1280, 853, "(max-width: 800px) 90vw, 46vw", false) %}</div>
+    <figcaption>Abruzzo, entre el Adriático y los Apeninos.</figcaption>
+  </figure>
+</section>
+
+<section class="pelicula" data-tono="rosa" data-hilo="linea">
+  <div class="pelicula__fija">
+    <div class="pelicula__rendija">
+      <video class="pelicula__bucle" muted loop playsinline preload="none" poster="/static/img/doce-metros.webp" data-src="/static/video/doce-metros-bucle.mp4" aria-hidden="true" tabindex="-1"></video>
+      <div class="pelicula__titulo">
+        <h2>Doce metros</h2>
+        <p>Un cortometraje de 30 segundos sobre lo que pasa en la cocina antes de que llegues.</p>
+        <button class="boton boton--claro" type="button" data-pelicula data-iman>Ver con sonido</button>
+      </div>
+    </div>
+  </div>
+  <dialog class="cine" aria-label="Doce metros, cortometraje">
+    <video controls playsinline preload="none" poster="/static/img/doce-metros.webp" src="/static/video/doce-metros.mp4"></video>
+    <button class="boton boton--claro" type="button" data-cerrar>Cerrar</button>
+  </dialog>
+</section>
+
+<section class="metros" id="metros" data-tono="verde" data-hilo="regla">
+  <div class="metros__fija">
+    <div class="metros__cabeza">
+      <h2 class="titulo">Aquí se pide por metros</h2>
+      <fieldset class="medidas">
+        <legend class="oculto">Cuántos metros quieres ver</legend>
+        {% for menu in menus %}
+        <label class="medida">
+          <input type="radio" name="ver" value="{{ menu.metres() }}"{% if menu.metres() == 12 %} checked{% endif %}>
+          <span class="medida__cifra">{{ menu.metres() }}</span>
+          <span class="medida__precio">{{ menu.price_cents() | euros }}</span>
+        </label>
+        {% endfor %}
+      </fieldset>
+      <p class="metros__nota" aria-live="polite">{% for menu in menus %}<span data-nota="{{ menu.metres() }}"{% if menu.metres() != 12 %} hidden{% endif %}>{{ menu.pitch() }} Unas {{ menu.duration() }}.</span>{% endfor %}</p>
+    </div>
+    <ol class="recorrido">
+      {% for dish in dishes %}
+      <li class="plato" data-desde="{% for menu in menus.iter().rev() %}{% if dish.is_in(*menu) %}{{ menu.metres() }} {% endif %}{% endfor %}">
+        <div class="tiras plato__foto">{% call f::foto(dish.slug, dish.photo_alt, 420, 840, 840, 1050, "(max-width: 800px) 62vw, 24vw", false) %}</div>
+        <p class="plato__metro">Metro {{ dish.metre }}</p>
+        <h3 lang="it">{{ dish.name }}</h3>
+        <p class="plato__texto">{{ dish.description }}</p>
+      </li>
+      {% endfor %}
+      <li class="recorrido__final">
+        <p>Se acabó el hilo.</p>
+        <a class="boton boton--lleno" href="#reservar" data-iman>Reservar mesa</a>
+        <a class="enlace" href="/carta">Ver vinos y alérgenos</a>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="sala" id="sala" data-tono="rosa" data-hilo="nido">
+  <h2 class="masa" data-masa="entra">
+    <span class="masa__linea">Doce mesas, una cava</span>
+    <span class="masa__linea">y nadie con prisa</span>
+  </h2>
+  <figure class="sala__roja tiras" data-tiras>{% call f::foto("sala-roja", "La sala roja: paredes granate, un farol y una mesa junto a la ventana", 640, 1200, 1200, 1600, "(max-width: 800px) 90vw, 40vw", false) %}</figure>
+  <div class="sala__texto">
+    <p class="sala__grande" data-aparece>{{ tables }} mesas para {{ seats }} personas. La tuya queda apartada lo que dure tu hilo: nadie te va a pedir la mesa.</p>
+    <p data-aparece>Siéntate junto a la ventana, en la sala roja o dentro de la cava, entre botellas. Dinos dónde prefieres en la nota de la reserva.</p>
+  </div>
+  <figure class="sala__cava tiras" data-tiras>{% call f::foto("cava", "La cava, con dos mesas redondas a la luz de las velas", 640, 1280, 1280, 853, "(max-width: 800px) 90vw, 52vw", false) %}</figure>
+  <figure class="sala__copa tiras" data-tiras>{% call f::foto("copa", "Una copa de vino tinto sobre fondo rojo", 480, 960, 960, 1440, "(max-width: 800px) 50vw, 24vw", false) %}</figure>
+  <div class="sala__vinos">
+    <h3 class="titulo" data-aparece>Los vinos también son de aquí</h3>
+    <p data-aparece>Montepulciano, Cerasuolo, Pecorino y Trebbiano, todos de Abruzzo. El maridaje sigue el hilo contigo desde {{ menus[0].pairing_cents() | euros }} por persona.</p>
+  </div>
+</section>
+
+<section class="reservar" id="reservar" data-tono="yema" data-hilo="plato">
+  <form class="reserva" novalidate>
+    <h2 class="reserva__frase">
+      Somos <output data-dice="party">2</output>, queremos <output data-dice="menu">7 metros</output> <span data-dice-fecha hidden>el <output data-dice="date"></output></span> <span data-dice-hora hidden>a las <output data-dice="time"></output></span>
+    </h2>
+    <noscript><p class="aviso">Para elegir hora hace falta JavaScript. También puedes llamarnos al {{ phone }}.</p></noscript>
+
+    <div class="reserva__par">
+      <fieldset class="grupo" data-campo="party">
+        <legend>¿Cuántos vienen?</legend>
+        <div class="opciones">
+          {% for n in 1..=max_party %}
+          <label class="ficha ficha--corta"><input type="radio" name="party" value="{{ n }}"{% if n == 2 %} checked{% endif %}><span>{{ n }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <fieldset class="grupo" data-campo="menu">
+        <legend>¿Cuánto hilo?</legend>
+        <div class="opciones">
+          {% for menu in menus %}
+          <label class="ficha"><input type="radio" name="menu" value="{{ menu.slug() }}"{% if menu.metres() == 7 %} checked{% endif %}><span><b>{{ menu.metres() }} metros</b> {{ menu.price_cents() | euros }}</span></label>
+          {% endfor %}
+        </div>
+        <label class="casilla"><input type="checkbox" name="pairing"><span>Con maridaje, <span data-maridaje>{{ menus[1].pairing_cents() | euros }}</span> más por persona</span></label>
+      </fieldset>
+    </div>
+
+    <fieldset class="grupo" data-campo="date">
+      <legend>¿Qué día?</legend>
+      <div class="dias" role="presentation" data-dias></div>
+    </fieldset>
+    <fieldset class="grupo" data-campo="time" hidden>
+      <legend>¿A qué hora?</legend>
+      <div class="opciones" data-horas></div>
+    </fieldset>
+    <p class="aviso" data-espera hidden>Ese día está lleno. Deja tus datos y te llamamos si se libera una mesa.</p>
+
+    <div class="reserva__datos" data-datos hidden>
+      <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="name" autocomplete="name" required maxlength="80"></div>
+      <div class="campo"><label for="correo">Correo</label><input id="correo" name="email" type="email" autocomplete="email" required maxlength="254"></div>
+      <div class="campo"><label for="telefono">Teléfono</label><input id="telefono" name="phone" type="tel" autocomplete="tel" required maxlength="24"></div>
+      <div class="campo campo--ancho" data-nota-campo><label for="nota">Alergias, mesa preferida o algo que celebrar</label><textarea id="nota" name="notes" rows="2" maxlength="400"></textarea></div>
+    </div>
+
+    <div class="reserva__pie">
+      <button class="boton boton--grande" type="submit" data-iman><span data-envio>Elige día y hora</span></button>
+      <p class="reserva__total" data-total></p>
+    </div>
+    <p class="reserva__error" role="alert" data-error></p>
+  </form>
+  <script type="application/json" id="precios">{{ prices | safe }}</script>
+</section>
+{% endblock %}

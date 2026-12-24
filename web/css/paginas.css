@@ -1,0 +1,45 @@
+.carta, .texto, .confirmada { position: relative; z-index: var(--capa-texto); min-height: 100svh; padding: 20svh var(--margen) 18svh; }
+
+.carta { padding-right: calc(var(--margen) + 7vw); }
+.carta .masa { font-size: clamp(3.2rem, 9.4vw, 12rem); }
+.carta__cabeza p { margin-top: 1.8rem; font-size: 1.12rem; }
+.carta__medidas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 3vw; margin: 9svh 0 12svh; }
+.carta__medidas h2 { font-size: 2.5rem; }
+.carta__precio { margin: 0.4rem 0 0.8rem; font-size: 1.4rem; }
+.carta__platos { display: grid; grid-template-columns: 1fr 1fr; gap: 9svh 5vw; }
+.carta__platos li { display: grid; grid-template-columns: 38% 1fr; gap: 1.6rem; align-items: center; scroll-margin-top: 6rem; }
+.carta__platos li:nth-child(even) { translate: 0 7svh; }
+.carta__platos .tiras { aspect-ratio: 4 / 5; }
+.carta__platos h3 { margin-bottom: 0.6rem; font-size: clamp(1.9rem, 2.5vw, 2.9rem); }
+.carta__platos dl { display: grid; gap: 0.35rem; margin-top: 1.1rem; font-size: 0.9rem; line-height: 1.4; }
+.carta__platos dl div { display: grid; grid-template-columns: 6.4rem 1fr; }
+.carta__platos dt { font-weight: 500; }
+.carta__en:not(:last-child)::after { content: ", "; }
+.carta__cierre { margin-top: 18svh; }
+
+.texto { max-width: 48rem; }
+.texto h2 { margin-top: 3rem; font-size: 2rem; }
+.texto p { margin-top: 1.2rem; }
+
+.confirmada .masa { width: min(100%, 56vw); font-size: clamp(3.2rem, 7vw, 9rem); }
+.confirmada__texto { max-width: 30em; margin: 1.6rem 0; font-size: 1.15rem; }
+.confirmada__datos { display: grid; gap: 0.2rem; width: min(100%, 38rem); }
+.confirmada__datos div { display: grid; grid-template-columns: 9rem 1fr; padding: 0.55rem 0; border-bottom: 1.5px solid rgb(59 9 24 / 0.3); }
+.confirmada__datos dt { font-weight: 500; }
+.confirmada__codigo { letter-spacing: 0.08em; }
+.confirmada__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
+
+@media (max-width: 800px) {
+  .carta { padding-right: calc(var(--margen) + 1.4rem); }
+  .carta__medidas, .carta__platos { grid-template-columns: 1fr; }
+  .carta__platos li:nth-child(even) { translate: none; }
+  .confirmada { padding-bottom: 46svh; }
+  .confirmada .masa { width: 100%; }
+}
+
+@media print {
+  .barra, .escena, .pie, .boton, .yema, .tiras__capa { display: none; }
+  body { background: none; color: #000; }
+  .tiras picture img { opacity: 1 !important; }
+  .carta__platos li { break-inside: avoid; translate: none !important; }
+}

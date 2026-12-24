@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block tone %}yema{% endblock %}
+{% block content %}
+<article class="confirmada" data-tono="yema" data-hilo="{% if reservation.status.holds_table() %}lazo{% else %}suelto{% endif %}">
+  {% if reservation.status.as_str() == "cancelada" %}
+  <h1 class="masa" data-masa="carga"><span class="masa__linea">Reserva cancelada</span></h1>
+  <p class="confirmada__texto">Soltamos la mesa del {{ reservation.date }}. Cuando quieras volver, aquí estamos.</p>
+  <p><a class="boton boton--grande" href="/#reservar" data-iman>Reservar otra mesa</a></p>
+  {% else %}
+  <h1 class="masa" data-masa="carga"><span class="masa__linea">Mesa apartada</span></h1>
+  <p class="confirmada__texto">{{ reservation.name }}, te hicimos un nudo para que no se te olvide.</p>
+  <dl class="confirmada__datos">
+    <div><dt>Cuándo</dt><dd>{{ reservation.date }}, a las {{ reservation.start }}</dd></div>
+    <div><dt>Quiénes</dt><dd>{{ reservation.people }}</dd></div>
+    <div><dt>Menú</dt><dd>{{ reservation.menu.metres() }} metros{% if reservation.pairing %}, con maridaje{% endif %}</dd></div>
+    <div><dt>Mesa</dt><dd>{{ reservation.table }}, {{ reservation.spot | lower }}</dd></div>
+    <div><dt>Total previsto</dt><dd>{{ reservation.total }}, se paga en el restaurante</dd></div>
+    <div><dt>Código</dt><dd class="confirmada__codigo">{{ reservation.code }}</dd></div>
+  </dl>
+  <p class="confirmada__texto">Guarda esta página: es la forma de ver o cancelar tu reserva.</p>
+  <div class="confirmada__acciones">
+    <a class="boton boton--grande" href="/reserva/{{ reservation.code }}/calendario.ics" data-iman>Añadir al calendario</a>
+    {% if can_cancel %}
+    <form method="post" action="/reserva/{{ reservation.code }}/cancelar" data-confirmar><button class="enlace" type="submit">Cancelar la reserva</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

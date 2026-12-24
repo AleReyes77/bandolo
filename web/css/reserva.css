@@ -1,0 +1,50 @@
+.reservar { position: relative; min-height: 100svh; padding: 22svh var(--margen) 24svh; }
+.reserva { position: relative; z-index: var(--capa-texto); display: grid; gap: 2.4rem; width: min(100%, 58vw); }
+.reserva__frase { min-height: 2.2em; font-size: clamp(2.2rem, 4.4vw, 5.2rem); font-stretch: 100%; line-height: 1.08; letter-spacing: -0.02em; text-wrap: pretty; }
+.reserva__frase output { --ancho: 100; font-variation-settings: "wdth" var(--ancho); text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.14em; }
+.reserva__par { display: grid; grid-template-columns: 1fr 1.25fr; gap: 2rem 3vw; }
+
+.grupo legend { margin-bottom: 0.8rem; font-weight: 500; }
+.opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ficha { position: relative; display: block; cursor: pointer; }
+.ficha input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ficha span { display: block; min-height: 2.75rem; padding: 0.6rem 0.95rem; border: 1.5px solid var(--tinta); border-radius: 0.6rem; line-height: 1.35; transition: background-color var(--rapido), color var(--rapido); }
+.ficha b { font-weight: 500; }
+.ficha--corta span { min-width: 2.75rem; padding-inline: 0.5rem; text-align: center; }
+.ficha:hover span { background: rgb(59 9 24 / 0.12); }
+.ficha:has(:checked) span { background: var(--amarone); color: var(--yema); }
+.ficha:has(:focus-visible) span { outline: 3px solid var(--tinta); outline-offset: 3px; }
+.ficha:has(:disabled) { cursor: not-allowed; }
+.ficha:has(:disabled) span { background: none; border-color: transparent; color: rgb(59 9 24 / 0.72); }
+.casilla { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; margin-top: 0.7rem; cursor: pointer; }
+.casilla input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--amarone); }
+
+.dias { display: flex; gap: 0.4rem; min-height: 6.4rem; margin-inline: -0.3rem; padding: 0.3rem 0.3rem 0.9rem; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--tinta) transparent; overscroll-behavior-x: contain; }
+.dias[aria-busy="true"] { opacity: 0.45; }
+.ficha--dia { flex: none; }
+.ficha--dia span { display: grid; justify-items: center; min-width: 4.3rem; padding: 0.55rem 0.4rem; font-size: 0.85rem; line-height: 1.2; }
+.ficha--dia b { font: 34 1.9rem/1.15 var(--titulo); }
+.ficha--dia small { font-size: 0.85rem; }
+.ficha--lleno span { border-style: dashed; }
+
+.reserva__datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem 1.2rem; }
+.campo { display: grid; align-content: start; gap: 0.4rem; }
+.campo--ancho { grid-column: 1 / -1; }
+.campo label { font-weight: 500; }
+.campo input, .campo textarea { width: 100%; min-height: 3rem; padding: 0.65rem 0.8rem; border: 1.5px solid var(--tinta); border-radius: 0.6rem; background: rgb(255 255 255 / 0.42); resize: vertical; }
+.campo input:focus, .campo textarea:focus { background: var(--burrata); }
+.campo [aria-invalid] { border-width: 3px; }
+.campo__error { font-size: 0.9rem; font-weight: 500; line-height: 1.35; }
+
+.reserva__pie { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; }
+.reserva__error { min-height: 1.5em; font-weight: 500; }
+.aviso { padding: 0.9rem 1.1rem; border-left: 4px solid; font-weight: 500; }
+
+@media (max-width: 1100px) { .reserva { width: min(100%, 68vw); } .reserva__par { grid-template-columns: 1fr; } }
+@media (max-width: 800px) {
+  .reservar { padding-top: 34svh; }
+  .reserva { width: 100%; }
+  .reserva__frase { font-size: 2.5rem; }
+  .reserva__datos { grid-template-columns: 1fr; }
+  .boton--grande { width: 100%; }
+}

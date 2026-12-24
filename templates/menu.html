@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "partials/foto.html" as f %}
+{% block content %}
+<article class="carta" data-tono="rosa" data-hilo="margen">
+  <header class="carta__cabeza">
+    <h1 class="masa" data-masa="carga"><span class="masa__linea">La carta, por metros</span></h1>
+    <p>Toda la mesa pide la misma medida. Avísanos de tus alergias al reservar y ajustamos cada plato.</p>
+  </header>
+  <ul class="carta__medidas">
+    {% for menu in menus %}
+    <li>
+      <h2>{{ menu.metres() }} metros</h2>
+      <p class="carta__precio">{{ menu.price_cents() | euros }}</p>
+      <p>{{ menu.pitch() }}</p>
+      <p>Unas {{ menu.duration() }}. Con maridaje, {{ menu.pairing_cents() | euros }} más.</p>
+    </li>
+    {% endfor %}
+  </ul>
+  <ol class="carta__platos">
+    {% for dish in dishes %}
+    <li id="{{ dish.slug }}">
+      <figure class="tiras" data-tiras>{% call f::foto(dish.slug, dish.photo_alt, 420, 840, 840, 1050, "(max-width: 800px) 40vw, 16vw", false) %}</figure>
+      <div>
+        <h3><span lang="it">{{ dish.name }}</span></h3>
+        <p>{{ dish.description }}</p>
+        <dl>
+          <div><dt>Vino</dt><dd lang="it">{{ dish.wine }}</dd></div>
+          <div><dt>Alérgenos</dt><dd>{{ dish.allergens }}</dd></div>
+          <div><dt>Incluido en</dt><dd>{% for menu in menus %}{% if dish.is_in(*menu) %}<span class="carta__en">{{ menu.metres() }} m</span>{% endif %}{% endfor %}</dd></div>
+        </dl>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="carta__cierre"><a class="boton boton--lleno" href="/#reservar" data-iman>Reservar mesa</a></p>
+</article>
+{% endblock %}

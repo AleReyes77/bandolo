@@ -1,0 +1,142 @@
+/* Portada */
+.portada {
+  position: relative; min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: end; gap: 2rem 4vw;
+  padding: 0 var(--margen) clamp(1.6rem, 5svh, 3.4rem);
+}
+.portada > * { position: relative; z-index: var(--capa-texto); }
+.portada__firma { position: absolute; z-index: 0; inset: 12svh 9vw auto; }
+.con-escena .portada__firma .firma { display: none; }
+.portada__frase { max-width: none; font: 34 clamp(2.1rem, 3.7vw, 4.4rem)/1.02 var(--titulo); font-stretch: 104%; letter-spacing: -0.015em; }
+.portada__lado p { max-width: 21em; margin-bottom: 1.1rem; }
+.portada__punta { align-self: end; padding: 0.6rem 0; }
+
+/* Qué quiere decir */
+.definicion { height: 300svh; }
+.definicion__fija { position: sticky; z-index: var(--capa-texto); top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 0 13vw; }
+
+/* De dónde viene */
+.origen { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; padding: 24svh var(--margen) 12svh; }
+.origen__texto { position: relative; z-index: var(--capa-texto); grid-column: 1 / 7; grid-row: 1; align-self: center; }
+.origen__texto p { max-width: 27em; margin-top: 1.4rem; font-size: 1.12rem; }
+.origen__manos { z-index: var(--capa-foto); grid-column: 8 / 13; grid-row: 1; aspect-ratio: 2 / 3; }
+.origen__yemas { grid-column: 2 / 6; grid-row: 2; margin-top: 10svh; }
+.origen__pueblo { grid-column: 6 / 13; grid-row: 2; align-self: end; margin-top: 34svh; }
+
+.origen figcaption { position: relative; z-index: var(--capa-texto); }
+.origen .tiras { z-index: var(--capa-foto); }
+
+/* La película */
+.pelicula { height: 270svh; margin-top: 6svh; }
+.pelicula__fija { position: sticky; z-index: 4; top: 0; height: 100svh; }
+.pelicula__rendija { position: relative; height: 100%; overflow: hidden; background: #16070c; }
+.con-escena .pelicula__rendija { clip-path: inset(49.9% 0); }
+.pelicula__bucle { width: 100%; height: 100%; object-fit: cover; }
+.pelicula__titulo {
+  position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 1rem 3vw;
+  padding: 26svh var(--margen) clamp(1.5rem, 5svh, 3.2rem); color: var(--burrata); background: linear-gradient(transparent, rgb(22 7 12 / 0.82));
+}
+.pelicula__titulo h2 { font-size: clamp(3rem, 7vw, 8.6rem); font-stretch: 100%; line-height: 0.9; }
+.cine { width: min(92vw, 150svh); max-width: none; padding: 0; border: 0; background: none; }
+.cine video { width: 100%; max-height: 82svh; background: #000; }
+.cine .boton { margin-top: 0.9rem; }
+.cine::backdrop { background: rgb(22 7 12 / 0.93); }
+
+/* Por metros */
+.metros { height: 560svh; }
+.metros__fija {
+  position: sticky; z-index: var(--capa-foto); top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column;
+  justify-content: space-between; gap: 2svh; padding: 11svh 0 4svh;
+}
+.metros__cabeza { display: grid; grid-template-columns: 1.15fr auto 1fr; align-items: end; gap: 1rem 4vw; padding: 0 var(--margen); }
+.metros__cabeza .titulo { font-size: clamp(2.2rem, 3.9vw, 4.6rem); }
+.metros__nota { max-width: 23em; min-height: 3em; }
+.medidas { display: flex; align-items: end; gap: clamp(1rem, 2.2vw, 2.4rem); }
+.medida { position: relative; display: grid; justify-items: start; cursor: pointer; }
+.medida input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.medida__cifra {
+  font: 34 clamp(3.6rem, 13svh, 7.6rem)/0.8 var(--titulo); font-stretch: 60%; transition: font-stretch 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), color var(--rapido);
+}
+.medida__precio { margin-top: 0.7rem; }
+.medida:hover .medida__cifra { font-stretch: 90%; }
+.medida input:checked ~ .medida__cifra { font-stretch: 150%; color: var(--yema); }
+.medida input:checked ~ .medida__precio { text-decoration: underline; text-decoration-color: var(--yema); text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
+.medida:has(:focus-visible) { outline: 3px solid; outline-offset: 6px; }
+
+.recorrido { display: flex; align-items: flex-start; width: max-content; padding: 0 var(--margen); will-change: transform; }
+.plato { width: clamp(13rem, 24vw, 48svh); margin-right: 4.2vw; overflow: hidden; transition: width 0.55s cubic-bezier(0.3, 0.8, 0.2, 1), margin 0.55s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.25s; }
+.plato > * { width: clamp(13rem, 24vw, 48svh); }
+.plato--fuera { width: 0; margin-right: 0; opacity: 0; visibility: hidden; }
+.plato__foto { height: min(44svh, 30vw); min-height: 15rem; }
+.plato__foto picture, .plato__foto picture img { height: 100%; }
+.plato__metro { margin-top: 1.1rem; font-size: 0.9rem; color: var(--yema); }
+.plato h3 { margin: 0.2rem 0 0.5rem; font-size: 1.75rem; }
+.plato__texto { font-size: 0.95rem; line-height: 1.42; }
+.recorrido__final { display: grid; justify-items: start; align-content: center; gap: 1rem; width: 34vw; min-height: 44svh; padding-left: 5vw; }
+.recorrido__final p { font: 34 clamp(2rem, 3.6vw, 4.2rem)/1 var(--titulo); }
+.recorrido--manual { width: 100%; overflow-x: auto; }
+.recorrido--manual > * { flex: none; }
+
+/* La sala */
+.sala { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; padding: 26svh var(--margen) 30svh; }
+.sala .masa { position: relative; z-index: var(--capa-texto); grid-column: 1 / -1; margin-bottom: 9svh; }
+.sala .tiras { z-index: var(--capa-foto); }
+.sala__roja { grid-column: 1 / 7; grid-row: 2 / 4; aspect-ratio: 3 / 4; align-self: start; }
+.sala__texto { position: relative; z-index: var(--capa-texto); grid-column: 8 / 13; grid-row: 2; display: grid; align-content: center; gap: 1.4rem; min-height: 60svh; }
+.sala__grande { font: 34 clamp(1.7rem, 2.6vw, 3.1rem)/1.12 var(--titulo); }
+.sala__cava { grid-column: 5 / 13; grid-row: 4; margin-top: 14svh; aspect-ratio: 3 / 2; }
+.sala__copa { grid-column: 2 / 5; grid-row: 5; margin-top: -16svh; aspect-ratio: 2 / 3; }
+.sala__vinos { position: relative; z-index: var(--capa-texto); grid-column: 6 / 11; grid-row: 5; align-self: center; margin-top: 8svh; }
+.sala__vinos p { margin-top: 1.3rem; }
+
+@media (max-width: 800px) {
+  .portada { grid-template-columns: 1fr auto; align-content: end; gap: 1.4rem 1rem; }
+  .portada__firma { inset: 24svh 5vw auto; }
+  .portada__frase, .portada__lado { grid-column: 1 / -1; }
+  .portada__frase { font-size: 2.6rem; }
+  .portada__lado { grid-column: 1; }
+  .portada__punta { max-width: 5.5em; text-align: right; }
+
+  .definicion__fija { padding: 0 var(--margen); }
+  .masa { font-size: 3.6rem; line-height: 1.04; }
+
+  .origen { padding-top: 16svh; }
+  .origen__texto { grid-column: 1 / -1; }
+  .origen__manos { grid-column: 4 / 13; grid-row: 2; margin-top: 8svh; }
+  .origen__yemas { grid-column: 1 / 10; grid-row: 3; }
+  .origen__pueblo { grid-column: 1 / -1; grid-row: 4; margin-top: 10svh; }
+
+  .pelicula__titulo { grid-template-columns: 1fr; justify-items: start; padding-top: 34svh; }
+
+  .metros__fija { padding-top: 5.2rem; }
+  .metros__cabeza { grid-template-columns: 1fr; gap: 1.1rem; }
+  .medidas { justify-content: space-between; }
+  .medida__cifra { font-size: 3.6rem; }
+  .metros__nota { font-size: 0.95rem; }
+  .plato, .plato > * { width: 62vw; }
+  .plato { margin-right: 9vw; }
+  .plato--fuera { width: 0; margin-right: 0; }
+  .plato__foto { height: 34svh; min-height: 0; }
+  .recorrido__final { width: 88vw; min-height: 34svh; }
+
+  .sala { padding-block: 16svh 20svh; }
+  .sala__roja, .sala__cava { grid-column: 1 / -1; grid-row: auto; }
+  .sala__texto { grid-column: 1 / -1; grid-row: auto; min-height: 0; padding: 12svh 0; }
+  .sala__cava { margin-top: 0; }
+  .sala__copa { grid-column: 1 / 8; grid-row: auto; margin-top: 8svh; }
+  .sala__vinos { grid-column: 1 / -1; grid-row: auto; }
+}
+
+@media (max-height: 640px) and (min-width: 801px) {
+  .metros__fija { padding-top: 4.6rem; }
+  .plato__foto { height: 36svh; min-height: 0; }
+}
+
+/* Sin animaciones todo queda a la vista y se recorre a mano. */
+@media (prefers-reduced-motion: reduce) {
+  .definicion, .pelicula, .metros { height: auto; }
+  .definicion__fija { position: relative; height: auto; padding-block: 14svh; }
+  .pelicula__fija, .metros__fija { position: relative; }
+  .metros__fija { height: auto; gap: 6svh; padding-block: 14svh; }
+  .con-escena .pelicula__rendija { clip-path: none; }
+  .plato { transition: none; }
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ status }} | Bandolo</title>
+  <link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/error.css">
+</head>
+<body>
+  <main>
+    <h1>{% if status == 404 %}Aquí no hay hilo{% else %}Se enredó algo{% endif %}</h1>
+    <p>{{ message }}</p>
+    <p><a href="/">Volver al inicio</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,105 @@
+@font-face {
+  font-family: Halibut;
+  src: url("/static/fonts/halibut.woff2") format("woff2");
+  font-weight: 20 100;
+  font-stretch: 50% 200%;
+  font-display: swap;
+}
+@font-face {
+  font-family: Ronzino;
+  src: url("/static/fonts/ronzino-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Ronzino;
+  src: url("/static/fonts/ronzino-500.woff2") format("woff2");
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+:root {
+  /* La paleta sale de la despensa. */
+  --amarone: #3b0918;
+  --mortadela: #f2c4bd;
+  --yema: #f5a81c;
+  --albahaca: #17331f;
+  --burrata: #f7f5f2;
+
+  --titulo: Halibut, "Times New Roman", serif;
+  --texto: Ronzino, system-ui, sans-serif;
+  --margen: clamp(1.25rem, 4.4vw, 5.5rem);
+  --rapido: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Capas: fotos, hilo, textos, barra. */
+  --capa-foto: 1;
+  --capa-hilo: 2;
+  --capa-texto: 3;
+  --capa-barra: 5;
+
+  font-size: clamp(16px, 0.55vw + 10.5px, 21px);
+  color-scheme: only light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* En los dos: si solo lo lleva body pasa a la ventana, y en un teléfono lo que sobra ensancha la página. */
+html { overflow-x: clip; }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--fondo);
+  color: var(--tinta);
+  font: 400 1rem/1.5 var(--texto);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.45s ease, color 0.3s ease;
+}
+
+[data-tono="vino"] { --fondo: var(--amarone); --tinta: #f8d9d3; --lleno: var(--yema); --sobre-lleno: var(--amarone); }
+[data-tono="rosa"] { --fondo: var(--mortadela); --tinta: var(--amarone); --lleno: var(--amarone); --sobre-lleno: var(--mortadela); }
+[data-tono="verde"] { --fondo: var(--albahaca); --tinta: #f8d9d3; --lleno: var(--yema); --sobre-lleno: var(--amarone); }
+[data-tono="yema"] { --fondo: var(--yema); --tinta: var(--amarone); --lleno: var(--amarone); --sobre-lleno: var(--yema); }
+
+/* Las secciones heredan el color de la página, que cambia con el desplazamiento. */
+main, main > *, .pie { color: inherit; }
+
+img, video, svg { display: block; max-width: 100%; }
+img { width: 100%; height: auto; }
+h1, h2, h3, p, figure, ol, ul, dl, dd, fieldset { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+fieldset { min-width: 0; border: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 34; line-height: 1; }
+p { max-width: 36em; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+::selection { background: var(--yema); color: var(--amarone); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+main:focus { outline: none; }
+[hidden] { display: none !important; }
+
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.saltar {
+  position: fixed; z-index: 10; top: 0.75rem; left: 0.75rem; padding: 0.6rem 1rem;
+  background: var(--burrata); color: var(--amarone); transform: translateY(-200%);
+}
+.saltar:focus { transform: none; }
+
+.escena {
+  position: fixed; z-index: var(--capa-hilo); top: 0; left: 0; width: 100vw; height: 100lvh;
+  pointer-events: none; visibility: hidden;
+}
+.con-escena .escena { visibility: visible; }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: salir 0.32s cubic-bezier(0.6, 0, 0.9, 0.4) both; }
+::view-transition-new(root) { animation: entrar 0.5s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+@keyframes salir { to { transform: translateY(-14vh); opacity: 0; } }
+@keyframes entrar { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}

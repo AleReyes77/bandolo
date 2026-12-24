@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ shell.title }}</title>
+  <meta name="description" content="{{ shell.description }}">
+  <meta name="theme-color" content="#3b0918">
+  {% if shell.indexed %}
+  <link rel="canonical" href="{{ shell.url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Bandolo">
+  <meta property="og:title" content="{{ shell.title }}">
+  <meta property="og:description" content="{{ shell.description }}">
+  <meta property="og:url" content="{{ shell.url }}">
+  <meta property="og:image" content="{{ shell.image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="La palabra bandolo escrita con un solo hilo de pasta">
+  <meta name="twitter:card" content="summary_large_image">
+  {% else %}
+  <meta name="robots" content="noindex">
+  {% endif %}
+  <link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/halibut.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/ronzino-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ shell.css }}">
+  <script type="module" src="{{ shell.js }}"></script>
+</head>
+<body data-pagina="{{ shell.page }}" data-tono="{% block tone %}rosa{% endblock %}">
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+  <header class="barra">
+    <a class="barra__marca" href="/" aria-label="Bandolo, inicio">{% include "partials/firma.svg" %}</a>
+    <nav aria-label="Principal">
+      <a href="/carta">Carta</a>
+      <a class="barra__sala" href="/#sala">La sala</a>
+      <a class="boton boton--barra" href="/#reservar">Reservar mesa</a>
+    </nav>
+  </header>
+  <canvas class="escena" aria-hidden="true"></canvas>
+  <main id="contenido" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+  {% block footer %}{% include "partials/pie.html" %}{% endblock %}
+</body>
+</html>
