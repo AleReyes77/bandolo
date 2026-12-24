@@ -58,7 +58,14 @@ El día se divide en medias horas y cada reserva ocupa las suyas. La base de dat
 npm run release   # deja el ejecutable en target/release
 ```
 
-El servidor necesita el ejecutable, `dist/` y `static/`. Copia `.env.example` como `.env` y define al menos:
+El servidor necesita el ejecutable, `dist/` y `static/`. Con Docker, la imagen ya trae todo:
+
+```sh
+docker build -t bandolo .
+docker run -p 8080:8080 -v bandolo:/app/data -e BASE_URL=https://tu-dominio.com -e ADMIN_PASSWORD=... bandolo
+```
+
+En los dos casos la configuración va en variables de entorno. Sin Docker, copia `.env.example` como `.env`. Hay que definir al menos:
 
 - `APP_ENV=production`
 - `BASE_URL`, con la dirección pública
