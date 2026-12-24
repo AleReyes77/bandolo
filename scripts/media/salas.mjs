@@ -7,6 +7,7 @@
  *   - una vista fija, apaisada y vertical, para antes de cargar y para quien no tiene 3D.
  *
  *   npm i --no-save sharp
+ *   node scripts/media/frente.mjs <carpeta>   (antes que la puerta: monta su fachada)
  *   node scripts/media/salas.mjs <carpeta con las panorámicas> [sala…]
  *
  * Los originales no se guardan en el proyecto: docs/creditos.md dice de dónde salen.
@@ -14,13 +15,14 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
+import { FRONT, STREET } from "./medidas.mjs";
 
 const [source, ...only] = process.argv.slice(2);
 const OUT = "static/img/salas";
 const SIZES = [1536, 1024];
 const MINI = 192;
 /** La puerta de cerca: dirección, inclinación y media apertura. Igual que CLOSE en scene/walk.ts. */
-const CLOSE = { turn: 0.0235, tilt: 9, half: 24 };
+const CLOSE = { turn: 0.3086, tilt: 1, half: 20 };
 const [WIDTH, HEIGHT] = [8192, 4096];
 const TAU = Math.PI * 2;
 
@@ -31,24 +33,6 @@ const step = (from, to, value) => {
   return t * t * (3 - 2 * t);
 };
 const luma = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
-/** Dentro de un rectángulo de la panorámica, con el borde difuminado. `at`: vuelta (0 a 1) y altura en grados. */
-const inside = ([turn, height], [left, right, low, high], soft = 0.004) => {
-  const x = ((((turn - (left + right) / 2) % 1) + 1.5) % 1) - 0.5;
-  return step((right - left) / 2 + soft, (right - left) / 2, Math.abs(x)) * step(low - soft * 360, low, height) * step(high + soft * 360, high, height);
-};
-
-const ramp = (stops, level) => {
-  const i = Math.max(1, stops.findIndex(([at]) => at >= level));
-  const [[a, from], [b, to]] = [stops[i - 1], stops[i]];
-  const t = clamp((level - a) / (b - a));
-  return from.map((value, k) => mix(value, to[k], t));
-};
-
-const PAPER = [[0, [4, 6, 24]], [0.24, [12, 22, 92]], [0.5, [26, 59, 209]], [0.78, [126, 148, 240]], [1, [240, 242, 255]]];
-const DUSK = [92, 122, 226];
-/** Los tres cristales de la puerta de la calle. */
-const PANES = [[0.0012, 0.0112, 3.7, 15.9], [0.0198, 0.0302, 3.7, 15.9], [0.0374, 0.0472, 3.7, 15.9]];
 
 /** El revelado de la casa para interiores: menos amarillo, sombras azul noche y luces de harina. */
 function indoors(color, balance, light) {
@@ -63,40 +47,22 @@ function indoors(color, balance, light) {
 }
 
 const rooms = {
-  /** De noche y en el azul de la casa; lo único cálido es la luz que sale por la puerta. */
+  /** De día: la fachada que monta frente.mjs y, al girarse, una plaza de Palermo. */
   puerta: {
-    file: "rostock_arches",
-    close: true,
+    file: "piazza_bologni",
+    front: true,
     patches: [
-      { fill: [16, 17, 22], box: [0.7876, 0.8004, -2.2, 7.8] },
-      { fill: [6, 7, 14], box: [0.4035, 0.5065, 8.6, 18.6] },
-      { blur: 40, box: [0.5345, 0.6275, -18.4, 13.8] },
-      { from: -8.1, box: [0.8275, 0.887, -10.9, -3] },
+      { blur: 16, box: [0.7555, 0.768, 3, 16] },
+      { blur: 16, box: [0.8745, 0.8925, -7, 6] },
+      { blur: 12, box: [0.926, 0.937, -6.5, 5] },
     ],
-    views: { wide: [0.0245, 3], tall: [0.0235, 4] },
-    develop(color, at) {
-      const level = clamp((luma(color) / 255) ** 1.75 * 0.98);
-      const paper = ramp(PAPER, level).map((value, k) => mix(value, color[k] * level, 0.1));
-      const [r, g, b] = color;
-      const street = step(18, 70, r - b) * step(0.22, 0.6, luma(color) / 255) * step(0, 60, r - g * 0.72) * inside(at, [0.4, 0.51, -14, 14]);
-      const glass = Math.max(
-        inside(at, [0.0015, 0.0545, 20.6, 32.5], 0.001) * step(16, 60, b - r),
-        ...PANES.map((box) => inside(at, box, 0.0008) * step(0.2, 0.42, luma(color) / 255)),
-      );
-      const warm = [255, 186, 92].map((value) => value * mix(0.7, 1.08, step(0.15, 0.8, luma(color) / 255)));
-      return paper.map((value, k) => mix(mix(value, color[k] * 0.9, street * 0.75), warm[k], glass));
-    },
+    views: { wide: [STREET.turn, 3], tall: [STREET.turn + 0.024, 3] },
+    develop: (color) => color,
   },
   salon: {
     file: "warm_reception_dinner",
     views: { wide: [0.7, 1], tall: [0.7, 2] },
-    develop(color, at) {
-      const c = indoors(color, [1, 1.02, 1.42], 1.16);
-      // Fuera es de noche: por las ventanas entra el azul de la calle.
-      const pane = step(0.62, 0.86, luma(color) / 255) * step(96, 30, color[0] - color[2])
-        * Math.max(inside(at, [0.129, 0.176, -5, 4.2]), inside(at, [0.691, 0.714, -3, 3]), inside(at, [0.757, 0.772, -6, 3]));
-      return c.map((value, k) => mix(value, DUSK[k], pane * 0.9));
-    },
+    develop: (color) => indoors(color, [1, 1.02, 1.42], 1.16),
   },
   lumbre: {
     file: "warm_restaurant_night",
@@ -138,6 +104,30 @@ function eye({ data, info }, develop) {
   };
 }
 
+/** Pone la fachada delante de la plaza, a los metros que dice medidas.mjs. */
+function facing(square, { data, info: { width, height } }) {
+  const { left, right, top, bottom, ground, unit } = FRONT;
+  const scale = width / (right - left);
+  const a = (STREET.turn - 0.5) * TAU;
+  const [sin, cos] = [Math.sin((STREET.behind - STREET.turn) * TAU), Math.cos((STREET.behind - STREET.turn) * TAU)];
+  const behind = (x, y, z) => square(x * cos + z * sin, y, z * cos - x * sin);
+  return (x, y, z) => {
+    const ahead = x * Math.sin(a) + z * Math.cos(a);
+    if (ahead <= 0.02) return behind(x, y, z);
+    const u = STREET.center + (unit * STREET.away * (x * Math.cos(a) - z * Math.sin(a))) / ahead;
+    const v = ground - unit * (STREET.eye + (STREET.away * y) / ahead);
+    // La acera se pierde poco a poco a los lados; el muro acaba en seco.
+    const ends = v > ground ? step(left, left + 160, u) * step(right, right - 160, u) : step(left, left + 3, u) * step(right, right - 3, u);
+    const cover = ends * step(top, top + 3, v) * step(bottom, bottom - 5, v);
+    if (cover <= 0) return behind(x, y, z);
+    const [i, j] = [clamp((u - left) * scale - 0.5, 0, width - 1.001), clamp((v - top) * scale - 0.5, 0, height - 1.001)];
+    const [p, q] = [i % 1, j % 1];
+    const at = ((j | 0) * width + (i | 0)) * 3;
+    const color = [0, 1, 2].map((k) => mix(mix(data[at + k], data[at + 3 + k], p), mix(data[at + width * 3 + k], data[at + width * 3 + 3 + k], p), q));
+    return cover < 1 ? behind(x, y, z).map((value, k) => mix(value, color[k], cover)) : color;
+  };
+}
+
 function draw(width, height, look, aim) {
   const pixels = Buffer.alloc(width * height * 3);
   for (let j = 0; j < height; j++) {
@@ -166,10 +156,15 @@ function view([turn, tilt], across, down) {
 }
 
 async function prepare(name) {
-  const { file, patches, views, develop, close } = rooms[name];
+  const { file, patches, views, develop, front } = rooms[name];
   const flat = sharp(join(source, `${file}.jpg`), { limitInputPixels: false }).resize(WIDTH, HEIGHT, { fit: "fill" }).removeAlpha();
   const clean = await patch(sharp(await flat.raw().toBuffer(), { raw: { width: WIDTH, height: HEIGHT, channels: 3 } }), patches);
-  const look = eye(await clean.removeAlpha().raw().toBuffer({ resolveWithObject: true }), develop);
+  const plain = eye(await clean.removeAlpha().raw().toBuffer({ resolveWithObject: true }), develop);
+
+  // De lejos basta la fachada a media escala; de cerca, entera.
+  const facade = front && sharp(join(source, "frente.png"), { limitInputPixels: false }).removeAlpha();
+  const open = (width) => facade.clone().resize(width).raw().toBuffer({ resolveWithObject: true });
+  const look = front ? facing(plain, await open(FRONT.right - FRONT.left)) : plain;
 
   const minis = [];
   for (const [index, face] of FACES.entries()) {
@@ -181,10 +176,10 @@ async function prepare(name) {
   }
   await sharp({ create: { width: MINI * 6, height: MINI, channels: 3, background: "#000" } }).composite(minis).avif({ quality: 46, effort: 6 }).toFile(join(OUT, `${name}-mini.avif`));
 
-  if (close) {
+  if (front) {
     const reach = Math.tan((CLOSE.half * Math.PI) / 180);
-    const drawn = await draw(1200, 1200, look, view([CLOSE.turn, CLOSE.tilt], reach, reach)).png({ compressionLevel: 1 }).toBuffer();
-    await Promise.all([[1536, 1200], [1024, 800]].map(([size, width]) => sharp(drawn).resize(width).avif({ quality: 52, effort: 5 }).toFile(join(OUT, `${name}-${size}-cerca.avif`))));
+    const drawn = await draw(1536, 1536, facing(plain, await open((FRONT.right - FRONT.left) * 2)), view([CLOSE.turn, CLOSE.tilt], reach, reach)).png({ compressionLevel: 1 }).toBuffer();
+    await Promise.all([[1536, 1536], [1024, 1024]].map(([size, width]) => sharp(drawn).resize(width).avif({ quality: 52, effort: 5 }).toFile(join(OUT, `${name}-${size}-cerca.avif`))));
   }
 
   const across = Math.tan((42 * Math.PI) / 180);

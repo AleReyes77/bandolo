@@ -369,8 +369,6 @@ export const walkFragment = /* glsl */ `
   uniform vec4 hueco;
   uniform vec4 fuego;
   uniform vec4 otroFuego;
-  /** Luz que sale a la calle al abrir. */
-  uniform float claridad;
   uniform float velo;
   uniform float borde;
   uniform vec2 pantalla;
@@ -448,14 +446,6 @@ export const walkFragment = /* glsl */ `
       vec3 o = vec3(dot(from, aqui.ancho), from.y, dot(from, aqui.fuera));
       vec3 r = vec3(dot(d, aqui.ancho), d.y, dot(d, aqui.fuera));
 
-      if (claridad > 0.0) {
-        vec3 f = p - aqui.umbral;
-        float away = -dot(f, aqui.fuera);
-        float wide = hueco.x * 0.8 + away * 0.42;
-        float beam = smoothstep(wide + 0.5, wide - 0.2, abs(dot(f, aqui.ancho))) * exp(-away * 0.42) * smoothstep(1.3, 0.2, f.y);
-        c = mix(c, (dot(c, vec3(0.3, 0.5, 0.2)) + 0.015) * vec3(2.3, 1.45, 0.66), beam * claridad * 0.85);
-      }
-
       float t = r.z > 1e-5 ? -o.z / r.z : -1.0;
       if (t > 0.0) {
         vec2 h = o.xy + r.xy * t;
@@ -488,9 +478,9 @@ export const walkFragment = /* glsl */ `
       }
     }
 
-    // Un velo azul noche donde van las letras.
-    float dark = max(smoothstep(0.32, 0.0, at.y) * 0.74, smoothstep(0.76, 1.0, at.y) * 0.6);
-    c = mix(c, vec3(0.051, 0.067, 0.188), clamp(dark + velo, 0.0, 1.0));
+    // Un velo oscuro donde van las letras.
+    float dark = max(smoothstep(0.28 + velo * 0.9, 0.0, at.y) * (0.64 + velo * 0.9), smoothstep(0.8, 1.0, at.y) * 0.46);
+    c = mix(c, vec3(0.07, 0.055, 0.047), clamp(dark + velo * 0.6, 0.0, 1.0));
     color = vec4(c + (speck(gl_FragCoord.xy + floor(fract(tiempo) * 24.0) * 37.0) - 0.5) * 0.034, 1.0);
   }
 `;

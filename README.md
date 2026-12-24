@@ -4,7 +4,7 @@ Sitio de un restaurante italiano ficticio donde la pasta se extiende a mano y se
 
 **Rust** (Axum, SQLite, Askama) · **TypeScript** (Three.js, GSAP, Lenis)
 
-![La palabra mattarello escrita con un hilo de pasta sobre la puerta del restaurante, de noche](static/img/compartir.webp)
+![La palabra mattarello escrita con un hilo de pasta sobre la fachada del restaurante, con su letrero, sus toldos y las mesas puestas](static/img/compartir.webp)
 
 ## Abrirlo
 

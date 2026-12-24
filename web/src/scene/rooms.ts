@@ -47,19 +47,12 @@ export function aim(turn: number, tilt = 0): Vec3 {
 const wall = (turn: number, away: number): Plane => [...aim(turn), away];
 const level = (floor: number, ceiling: number): Plane[] => [[0, -1, 0, floor], [0, 1, 0, ceiling]];
 
-/** La escalinata de la calle: una rampa desde la acera hasta el umbral. */
-function stairs(turn: number, [nearAway, nearDrop]: [number, number], [farAway, farDrop]: [number, number]): Plane {
-  const [run, rise] = [farAway - nearAway, nearDrop - farDrop];
-  const long = Math.hypot(run, rise);
-  const out = aim(turn);
-  return [(out[0] * rise) / long, -run / long, (out[2] * rise) / long, (rise * nearAway + run * nearDrop) / long];
-}
-
 export const ROOMS: Room[] = [
   {
-    name: "puerta", turn: 0.983, away: 6,
-    planes: [wall(0.983, 6), wall(0.233, 14), wall(0.733, 14), wall(0.483, 3.2), stairs(0.983, [2.3, 1.65], [6, 0.8]), ...level(1.65, 3.2)],
-    exit: { from: 0.68, to: 2.57, sill: -0.8, height: 2.63, split: 0.3 },
+    // La fachada está montada con estas medidas en scripts/media/medidas.mjs.
+    name: "puerta", turn: 0.25, away: 5.5,
+    planes: [wall(0.25, 5.5), wall(0.5, 16), wall(0, 16), wall(0.75, 14), ...level(1.65, 40)],
+    exit: { from: 1.6, to: 2.7, sill: -1.53, height: 2.17, split: 0.436 },
   },
   {
     name: "salon", turn: 0.435, away: 4.25,
@@ -120,10 +113,10 @@ const [street, hall] = ROOMS as [Room, Room, Room];
 
 /** El camino: momento, sala, posición (derecha, delante, altura), dirección e inclinación. */
 const STEPS: [number, number, Vec3, number, number][] = [
-  [0, 0, [0, 0, 0], 0.0245, 3],
-  [0.12, 0, [0.42, 1.5, 0.05], 0.0245, 3],
-  [0.24, 0, [1.3, 4.5, 0.62], 0.016, 1],
-  [0.3, 0, [half(street.exit!), street.away, street.exit!.sill + EYE], 0.005, 0],
+  [0, 0, [0, 0, 0], 0.25, 3],
+  [0.12, 0, [0.7, 1.2, 0], 0.277, 2],
+  [0.24, 0, [1.96, 4.1, 0.04], 0.273, 0],
+  [0.3, 0, [half(street.exit!), street.away, street.exit!.sill + EYE], 0.265, 0],
   [0.4, 1, [-0.45, 0.35, 0], 0.765, 2],
   [0.5, 1, [0, 0, 0], 0.7, 2],
   [0.6, 1, [0.95, 1.1, 0], 0.565, 1],

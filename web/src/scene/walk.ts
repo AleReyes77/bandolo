@@ -7,7 +7,7 @@ import {
   GLSL3, LinearFilter, Matrix3, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, ShaderMaterial, Texture, Vector2, Vector3, Vector4, WebGLCubeRenderTarget,
   type IUniform, type WebGLRenderer,
 } from "three";
-import { clamp, type Vec3 } from "./curve";
+import { clamp, smoothstep, type Vec3 } from "./curve";
 import * as glsl from "./glsl";
 import { aim, DOORS, ROOMS, stand, swing, TAU, type Plane } from "./rooms";
 
@@ -34,7 +34,9 @@ interface Face {
 /** Media apertura de la mirada: hacia los lados y, en una ventana alta, hacia arriba. */
 const [ACROSS, UPWARD] = [Math.tan((42 * Math.PI) / 180), Math.tan((39 * Math.PI) / 180)];
 /** El trozo de la puerta con más detalle: dirección, inclinación y media apertura en grados. */
-const CLOSE = { turn: 0.0235, tilt: 9, half: 24 };
+const CLOSE = { turn: 0.3086, tilt: 1, half: 20 };
+/** En una ventana alta cabe menos fachada: al llegar se mira un poco hacia la puerta. */
+const ASIDE = 0.024;
 /** Las hojas quedan algo más allá del ángulo recto. */
 const WIDE_OPEN = 1.72;
 
@@ -81,7 +83,7 @@ export class Walk {
     this.mesh = new Mesh(quad, material(glsl.shadowVertex, glsl.walkFragment, {
       sala: { value: null }, otra: { value: null }, muros: { value: PLANES[0] }, otros: { value: PLANES[1] }, mirada: { value: this.basis }, ojo: { value: new Vector3() },
       lente: { value: new Vector2() }, aqui: { value: SIDES[0]!.here }, alli: { value: SIDES[0]!.there }, hueco: { value: new Vector4() }, fuego: { value: FIRES[0] },
-      otroFuego: { value: FIRES[1] }, claridad: { value: 0 }, velo: { value: 0 }, borde: { value: 0 }, pantalla: { value: new Vector2(1, 1) }, tiempo: { value: 0 }, corte: cut,
+      otroFuego: { value: FIRES[1] }, velo: { value: 0 }, borde: { value: 0 }, pantalla: { value: new Vector2(1, 1) }, tiempo: { value: 0 }, corte: cut,
       cerca: { value: null }, ejes: { value: columns(CLOSE.turn, CLOSE.tilt) }, alcance: { value: new Vector2(Math.tan((CLOSE.half * Math.PI) / 180), 0) },
     }));
     this.face = new Mesh(quad, material(glsl.faceVertex, glsl.faceFragment, { cara: { value: null }, trozo: { value: new Vector2(0, 1) } }));
@@ -193,11 +195,11 @@ export class Walk {
       uniforms.alli!.value = SIDES[at.room]!.there;
       hole.set(door.half, door.height, door.split, angle);
     } else hole.x = 0;
-    uniforms.claridad!.value = at.room === 0 ? angle / WIDE_OPEN : 0;
 
     const up = clamp(at.tilt + tilt, -88, 88);
-    columns(at.turn + turn, up, this.basis);
     const aspect = width / height;
+    const aside = aspect < 1 ? ASIDE * (1 - smoothstep(progress / 0.12)) : 0;
+    columns(at.turn + turn + aside, up, this.basis);
     const rise = Math.min(UPWARD, ACROSS / aspect);
     (uniforms.lente!.value as Vector2).set(rise * aspect, rise);
     (uniforms.pantalla!.value as Vector2).set(width * ratio, height * ratio);

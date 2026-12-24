@@ -52,7 +52,7 @@ export function enterTheHouse(page: Page, choreography: Choreography | null) {
     const { edge, progress: at } = where();
     const { left, width, top } = rail.getBoundingClientRect();
     return {
-      gaze: { progress: calm ? nearest(at) : at, turn: look.turn + lean.x, tilt: look.tilt + lean.y, edge, veil: (window.innerWidth <= 800 ? 0.3 : 0.14) * (1 - clamp(at / LEAVING[1])) },
+      gaze: { progress: calm ? nearest(at) : at, turn: look.turn + lean.x, tilt: look.tilt + lean.y, edge, veil: (window.innerWidth <= 800 ? 0.3 : 0.18) * (1 - clamp(at / LEAVING[1])) },
       line: { left, right: left + width * at, level: top },
     };
   };
