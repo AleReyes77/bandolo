@@ -6,6 +6,7 @@ import { all, calm, one } from "./lib/dom";
 import { Page } from "./lib/page";
 import { sound } from "./lib/sound";
 import { stretchTitles } from "./motion/dough";
+import { enterTheHouse } from "./motion/entrance";
 import { openFilm } from "./motion/film";
 import { walkTheMetres } from "./motion/metres";
 import { followPointer, magnetize } from "./motion/pointer";
@@ -78,6 +79,7 @@ function open(main: HTMLElement, scene: Choreography | null): Page {
   scene?.photos.clear();
   scene?.reset();
   page.run(() => {
+    enterTheHouse(page, scene);
     walkTheMetres(page, scene);
     openFilm(page, scene);
     stretchTitles(page);
@@ -116,6 +118,8 @@ async function start() {
   ]);
 
   let page = open(one("main")!, scene);
+  /** Con una red lenta no se espera a la primera sala: aparece al llegar. */
+  const settle = (seconds: number) => Promise.race([scene?.settled, new Promise((done) => window.setTimeout(done, seconds * 1000))]);
   watchSections();
   watchHeight();
   followPointer();
@@ -131,12 +135,16 @@ async function start() {
     },
     async arrive(quiet) {
       if (quiet) gsap.from("main", { opacity: 0, duration: calm ? 0 : 0.5, clearProps: "opacity" });
-      else await lift(scene);
+      else {
+        await settle(1.2);
+        await lift(scene);
+      }
     },
   });
 
   const top = window.scrollY < 200;
   if (one(".telon--carga")) {
+    await settle(4);
     await loading.add(100);
     scene?.draw(top ? 2.6 : 0.6, top ? 0.35 : 0);
     await lift(scene, 1.25);

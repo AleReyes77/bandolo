@@ -9,6 +9,7 @@ import { clamp, lerp } from "./curve";
 import { HALF_HEIGHT, POINTS, type Shape, type ShapeName } from "./shapes";
 import { Stage } from "./stage";
 import type { Pose } from "./thread";
+import { Walk, type Gaze } from "./walk";
 
 interface Stop {
   name: string;
@@ -26,10 +27,19 @@ export interface Ruler {
   level: number;
 }
 
+/** La portada: hacia dónde se mira y el hilo que crece con el camino, en píxeles. */
+export interface Entrance {
+  gaze: Gaze;
+  line: { left: number; right: number; level: number };
+}
+
 export class Choreography {
   /** Figura que se impone a la del desplazamiento, como el lazo al reservar. */
   forced: ShapeName | null = null;
   ruler: (() => Ruler) | null = null;
+  entrance: (() => Entrance) | null = null;
+  /** Se cumple cuando la página ya se puede enseñar. */
+  settled: Promise<unknown> = Promise.resolve();
   /** Mientras algo tapa la escena por completo no hace falta dibujarla. */
   hidden = false;
   /** Durante un cambio de página el rodillo lleva el telón. */
@@ -54,6 +64,20 @@ export class Choreography {
 
   get photos() {
     return this.stage.photos;
+  }
+
+  openWalk() {
+    return this.stage.openWalk(calm);
+  }
+
+  closeWalk() {
+    this.entrance = null;
+    this.stage.closeWalk();
+  }
+
+  /** Vueltas que se gira la mirada por cada píxel que se arrastra. */
+  perPixel() {
+    return Walk.perPixel(window.innerWidth, window.innerHeight);
   }
 
   /** El cursor aparta el hilo, empuja el rodillo y levanta harina. */
@@ -85,6 +109,7 @@ export class Choreography {
     this.forced = null;
     this.force.mix = 0;
     this.ruler = null;
+    this.settled = Promise.resolve();
     this.hidden = false;
     this.scroll = window.scrollY;
     this.measure();
@@ -116,6 +141,8 @@ export class Choreography {
     const next = this.stops[index]!;
     const previous = this.stops[Math.max(0, index - 1)]!;
     this.updateRuler([previous.name, next.name].includes("regla"));
+    const entrance = this.entrance?.() ?? null;
+    if (entrance && [previous.name, next.name].includes("paso")) this.updateTrack(entrance.line);
 
     // En un teléfono el plato va sobre el formulario: sube con él para no taparlo.
     const lift = ({ name, top }: Stop) => (name === "plato" && this.stage.narrow ? this.stage.length(Math.max(0, scroll - top)) : 0);
@@ -128,7 +155,7 @@ export class Choreography {
 
     this.roll(scroll, dt);
     this.stage.dotScale = next.name === "ciao" ? clamp((mix - 0.8) * 5) : 0;
-    this.stage.frame(pose, this.time, dt, calm);
+    this.stage.frame(pose, this.time, dt, calm, entrance?.gaze ?? null);
   }
 
   private roll(scroll: number, dt: number) {
@@ -164,6 +191,18 @@ export class Choreography {
     const { shapes } = this.stage.set;
     const resolved = name === "plato" ? `plato${this.plate.to}` : name;
     return shapes[resolved as ShapeName] ?? shapes.margen;
+  }
+
+  /** Mientras se entra al restaurante, el hilo mide lo andado. */
+  private updateTrack({ left, right, level }: Entrance["line"]) {
+    const [from, to] = [this.stage.toScene(left, level), this.stage.toScene(right, level)];
+    const { line } = this.stage.set.shapes.paso;
+    for (let i = 0; i < POINTS; i++) {
+      const x = lerp(-this.stage.halfWidth - 1.2, Math.max(from.x, to.x), i / (POINTS - 1));
+      line[i * 3] = x;
+      line[i * 3 + 1] = from.y + Math.sin(x * 1.7) * 0.045;
+      line[i * 3 + 2] = 0.05;
+    }
   }
 
   /** El hilo de la carta termina justo después del último plato. */

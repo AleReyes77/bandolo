@@ -10,6 +10,7 @@ import { Photos } from "./photos";
 import { Pin } from "./pin";
 import { buildShapes, HALF_HEIGHT, NARROW, POINTS, type ShapeSet } from "./shapes";
 import { Thread, type Pose } from "./thread";
+import { Walk, type Gaze } from "./walk";
 
 const SIDES = 9;
 const FOV = 32;
@@ -44,6 +45,8 @@ export class Stage {
   readonly pin: Pin;
   readonly dust: Dust;
   readonly photos: Photos;
+  /** El recorrido de la portada, mientras la página lo tiene. */
+  walk: Walk | null = null;
   /** Borde del telón, en píxeles de la ventana; nada se dibuja por debajo. */
   curtain: number | null = null;
 
@@ -141,8 +144,22 @@ export class Stage {
     return { x: x * unit - this.halfWidth, y: HALF_HEIGHT - y * unit };
   }
 
-  frame(pose: Pose, time: number, dt: number, calm: boolean) {
+  /** Prepara las salas; termina cuando ya se ve la primera. */
+  async openWalk(calm: boolean) {
+    this.closeWalk();
+    const walk = (this.walk = new Walk(this.renderer, this.cut, calm));
+    this.scene.add(walk.mesh);
+    await walk.load();
+  }
+
+  closeWalk() {
+    this.walk?.close();
+    this.walk = null;
+  }
+
+  frame(pose: Pose, time: number, dt: number, calm: boolean, gaze: Gaze | null) {
     this.adapt(dt);
+    if (gaze) this.walk?.step(gaze, this.canvas.clientWidth, this.canvas.clientHeight, this.ratio, time);
     this.thread.step(pose, time, dt, calm);
     this.texture.needsUpdate = true;
     this.pin.step(dt);

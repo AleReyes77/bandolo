@@ -30,6 +30,26 @@ De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encua
 | `cava` | La cava | Andreas Conrad (FontRowSociety_net) | [0i_H-dSMIVI](https://unsplash.com/photos/0i_H-dSMIVI) |
 | `copa` | Copa de vino | danilo.alvesd | [61uIRmrnT4k](https://unsplash.com/photos/61uIRmrnT4k) |
 
+## Fachada
+
+Montada por `scripts/media/frente.mjs` con tres fotos de [Unsplash](https://unsplash.com/license). Los locales son reales y no tienen relación con este restaurante: se quitaron sus nombres y el letrero, la placa y los textos son inventados.
+
+| Archivo | Qué aporta | Autor | Original |
+| --- | --- | --- | --- |
+| `osteria` | Planta baja: mesas, toldos, hiedra y puerta | Anatol Rurac | [ZOAF51L7mgE](https://unsplash.com/photos/ZOAF51L7mgE) |
+| `piso` | Muro y ventanas de arriba | Jamie Polivka | [fd5q_WrOK3s](https://unsplash.com/photos/fd5q_WrOK3s) |
+| `vitrina` | Vitrina con la carta | Anatol Rurac | [92JZp2YlY2Q](https://unsplash.com/photos/92JZp2YlY2Q) |
+
+## Panorámicas de 360°
+
+De [Poly Haven](https://polyhaven.com/license), en dominio público (CC0). Las prepara `scripts/media/salas.mjs` a partir del JPG de 8K: delante de la plaza se pone la fachada, los interiores pierden amarillo y se tapan los rótulos de otros locales.
+
+| Sala | Autores | Original |
+| --- | --- | --- |
+| La puerta (la plaza) | Andreas Mischok | [Piazza Bologni](https://polyhaven.com/a/piazza_bologni) |
+| El salón | Dimitrios Savva y Jarod Guest | [Warm Reception Dinner](https://polyhaven.com/a/warm_reception_dinner) |
+| La lumbre | Greg Zaal y Jarod Guest | [Warm Restaurant Night](https://polyhaven.com/a/warm_restaurant_night) |
+
 ## Cortometraje «Doce metros»
 
 Montado con `scripts/media/pelicula.mjs` a partir de clips de [Mixkit](https://mixkit.co/license/), con licencia de uso libre: 21057, 42463, 16553, 42464, 42467, 14325, 14349, 48899, 43893, 2433 y 51655.
