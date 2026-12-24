@@ -1,4 +1,4 @@
-//! La carta: doce platos sobre un mismo hilo, uno por metro.
+//! La carta: la masa se extiende a lo largo de la mesa y cada metro es un plato.
 
 use std::{borrow::Borrow, str::FromStr};
 
@@ -67,9 +67,9 @@ impl Menu {
 
     pub const fn pitch(self) -> &'static str {
         match self {
-            Self::Tre => "Lo esencial: la burrata, el hilo y el tiramisú.",
+            Self::Tre => "Lo esencial: la burrata, la chitarra y el tiramisú.",
             Self::Sette => "El recorrido que más se pide. Pasa por el mar, el huerto y el horno.",
-            Self::Dodici => "El hilo entero. Ven con hambre y sin prisa.",
+            Self::Dodici => "La mesa entera. Ven con hambre y sin prisa.",
         }
     }
 
@@ -88,7 +88,7 @@ impl FromStr for Menu {
 
 #[derive(Debug)]
 pub struct Dish {
-    /// Metro del hilo en el que aparece, de 1 a 12.
+    /// Metro de la mesa en el que aparece, de 1 a 12.
     pub metre: u8,
     /// Nombre del archivo de la foto y ancla en la carta.
     pub slug: &'static str,
@@ -152,12 +152,12 @@ pub const DISHES: [Dish; 12] = [
     },
     Dish {
         metre: 5,
-        slug: "bandolo",
-        name: "Il bandolo",
-        description: "El plato de la casa: un solo hilo de pasta por persona, tirado a mano esa tarde. Busca la punta y empieza por ahí.",
+        slug: "chitarra",
+        name: "Spaghetti alla chitarra",
+        description: "El plato de la casa: pasta al huevo abierta con el mattarello, cortada en la chitarra esa tarde y servida con tomate.",
         wine: "Montepulciano d’Abruzzo",
         allergens: "Gluten, huevo, lácteos",
-        photo_alt: "Un tenedor enrolla un hilo de pasta en un plato oscuro, junto a una copa de vino blanco",
+        photo_alt: "Un nido de espaguetis con tomate y queso rallado en un plato blanco, sobre fondo oscuro",
         from: Menu::Tre,
     },
     Dish {
@@ -224,7 +224,7 @@ pub const DISHES: [Dish; 12] = [
         metre: 12,
         slug: "tiramisu",
         name: "Tiramisù",
-        description: "El de siempre, servido en copa. Aquí se acaba el hilo.",
+        description: "El de siempre, servido en copa. Aquí se acaba la mesa.",
         wine: "Vino cotto",
         allergens: "Gluten, huevo, lácteos",
         photo_alt: "Tiramisú servido en una copa de cristal",
@@ -244,7 +244,7 @@ mod tests {
     }
 
     #[test]
-    fn dishes_follow_the_thread_in_order() {
+    fn dishes_follow_the_table_in_order() {
         assert!(DISHES.iter().zip(1..).all(|(dish, metre)| dish.metre == metre));
     }
 

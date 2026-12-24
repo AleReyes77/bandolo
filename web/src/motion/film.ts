@@ -3,8 +3,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Choreography } from "../scene/choreography";
 import { calm, one } from "../lib/dom";
+import type { Page } from "../lib/page";
+import { pauseScroll } from "../ui/scroll";
 
-export function openFilm(choreography: Choreography | null) {
+export function openFilm(page: Page, choreography: Choreography | null) {
   const section = one(".pelicula");
   const slit = one(".pelicula__rendija");
   const loop = one<HTMLVideoElement>(".pelicula__bucle");
@@ -12,15 +14,11 @@ export function openFilm(choreography: Choreography | null) {
   if (!section || !slit || !loop || !cinema) return;
 
   // El video se pide cuando ya casi se va a ver.
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry?.isIntersecting) return;
-    observer.disconnect();
-    loop.src = loop.dataset.src ?? "";
-  }, { rootMargin: "120% 0px" }).observe(section);
-  new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting && !calm && !cinema.open) void loop.play().catch(() => undefined);
+  page.watch(section, () => (loop.src = loop.dataset.src ?? ""), { margin: "120% 0px", once: true });
+  page.watch(slit, (visible) => {
+    if (visible && !calm && !cinema.open) void loop.play().catch(() => undefined);
     else loop.pause();
-  }).observe(slit);
+  });
 
   if (!calm) {
     const cover = (progress: number) => {
@@ -40,8 +38,12 @@ export function openFilm(choreography: Choreography | null) {
   }
 
   const film = cinema.querySelector("video");
-  one("[data-pelicula]")?.addEventListener("click", () => {
+  const opener = one("[data-pelicula]");
+  // Al acercarse al botón se adelanta la descarga: al pulsarlo empieza enseguida.
+  for (const event of ["pointerenter", "focus"]) opener?.addEventListener(event, () => film && (film.preload = "auto"), { once: true });
+  opener?.addEventListener("click", () => {
     cinema.showModal();
+    pauseScroll(true);
     loop.pause();
     void film?.play().catch(() => undefined);
   });
@@ -49,6 +51,7 @@ export function openFilm(choreography: Choreography | null) {
   cinema.addEventListener("click", (event) => event.target === cinema && cinema.close());
   cinema.addEventListener("close", () => {
     film?.pause();
+    pauseScroll(false);
     if (!calm) void loop.play().catch(() => undefined);
     ScrollTrigger.update();
   });

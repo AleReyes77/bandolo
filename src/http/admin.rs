@@ -30,7 +30,7 @@ pub async fn require_password(State(state): State<AppState>, request: Request, n
     if is_admin(request.headers(), &state.config.admin_password) {
         return next.run(request).await;
     }
-    let challenge = HeaderValue::from_static("Basic realm=\"Bandolo\", charset=\"UTF-8\"");
+    let challenge = HeaderValue::from_static("Basic realm=\"La Casa del Mattarello\", charset=\"UTF-8\"");
     (StatusCode::UNAUTHORIZED, [(header::WWW_AUTHENTICATE, challenge)], "Acceso restringido.").into_response()
 }
 

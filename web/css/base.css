@@ -19,23 +19,27 @@
 }
 
 :root {
-  /* La paleta sale de la despensa. */
-  --amarone: #3b0918;
-  --mortadela: #f2c4bd;
-  --yema: #f5a81c;
-  --albahaca: #17331f;
-  --burrata: #f7f5f2;
+  /* Harina, el azul del papel en que las tiendas envolvían la pasta y la noche.
+     El amarillo y la madera solo salen de la escena y de las fotos. */
+  --harina: #efeeea;
+  --azul: #1a3bd1;
+  --noche: #0d1130;
+  --blanco: #fbfaf7;
 
   --titulo: Halibut, "Times New Roman", serif;
   --texto: Ronzino, system-ui, sans-serif;
   --margen: clamp(1.25rem, 4.4vw, 5.5rem);
+  /* Grano de papel. Va en los fondos: como capa encima de todo costaba 10 cuadros por segundo. */
+  --grano: url("/static/img/grano.webp");
+  --linea: color-mix(in srgb, currentColor 26%, transparent);
   --rapido: 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Capas: fotos, hilo, textos, barra. */
+  /* Capas: cuerdas, fotos, escena, textos, barra, telón. */
   --capa-foto: 1;
   --capa-hilo: 2;
   --capa-texto: 3;
   --capa-barra: 5;
+  --capa-telon: 8;
 
   font-size: clamp(16px, 0.55vw + 10.5px, 21px);
   color-scheme: only light;
@@ -49,20 +53,21 @@ html { overflow-x: clip; }
 body {
   margin: 0;
   overflow-x: clip;
-  background: var(--fondo);
+  background: var(--fondo) var(--grano);
   color: var(--tinta);
   font: 400 1rem/1.5 var(--texto);
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.45s ease, color 0.3s ease;
 }
 
-[data-tono="vino"] { --fondo: var(--amarone); --tinta: #f8d9d3; --lleno: var(--yema); --sobre-lleno: var(--amarone); }
-[data-tono="rosa"] { --fondo: var(--mortadela); --tinta: var(--amarone); --lleno: var(--amarone); --sobre-lleno: var(--mortadela); }
-[data-tono="verde"] { --fondo: var(--albahaca); --tinta: #f8d9d3; --lleno: var(--yema); --sobre-lleno: var(--amarone); }
-[data-tono="yema"] { --fondo: var(--yema); --tinta: var(--amarone); --lleno: var(--amarone); --sobre-lleno: var(--yema); }
+[data-tono="harina"] { --fondo: var(--harina); --tinta: var(--noche); --lleno: var(--azul); --sobre-lleno: var(--blanco); }
+[data-tono="azul"] { --fondo: var(--azul); --tinta: var(--blanco); --lleno: var(--harina); --sobre-lleno: var(--noche); }
+[data-tono="noche"] { --fondo: var(--noche); --tinta: var(--harina); --lleno: var(--harina); --sobre-lleno: var(--noche); }
 
-/* Las secciones heredan el color de la página, que cambia con el desplazamiento. */
-main, main > *, .pie { color: inherit; }
+/* Las secciones heredan el color de la página, que cambia con el desplazamiento… */
+main, main > * { color: inherit; }
+/* …menos las que llegan como una lámina bajo el rodillo, que traen el suyo. */
+main > .lamina, .lamina { background: var(--fondo) var(--grano); color: var(--tinta); }
 
 img, video, svg { display: block; max-width: 100%; }
 img { width: 100%; height: auto; }
@@ -74,7 +79,7 @@ h1, h2, h3 { font-family: var(--titulo); font-weight: 34; line-height: 1; }
 p { max-width: 36em; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
-::selection { background: var(--yema); color: var(--amarone); }
+::selection { background: var(--tinta); color: var(--fondo); }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 main:focus { outline: none; }
 [hidden] { display: none !important; }
@@ -83,7 +88,7 @@ main:focus { outline: none; }
 
 .saltar {
   position: fixed; z-index: 10; top: 0.75rem; left: 0.75rem; padding: 0.6rem 1rem;
-  background: var(--burrata); color: var(--amarone); transform: translateY(-200%);
+  background: var(--blanco); color: var(--noche); transform: translateY(-200%);
 }
 .saltar:focus { transform: none; }
 
@@ -92,14 +97,24 @@ main:focus { outline: none; }
   pointer-events: none; visibility: hidden;
 }
 .con-escena .escena { visibility: visible; }
+.con-telon .escena { z-index: calc(var(--capa-telon) + 1); }
 
-@view-transition { navigation: auto; }
-::view-transition-old(root) { animation: salir 0.32s cubic-bezier(0.6, 0, 0.9, 0.4) both; }
-::view-transition-new(root) { animation: entrar 0.5s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
-@keyframes salir { to { transform: translateY(-14vh); opacity: 0; } }
-@keyframes entrar { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+/* La retícula: son las cuerdas de la chitarra (motion/strings.ts). */
+.cuerdas { --orilla: var(--margen); position: fixed; z-index: 0; inset: 0; width: 100%; height: 100lvh; pointer-events: none; }
+
+/* El telón: una lámina de masa que el rodillo extiende y recoge (ui/curtain.ts). */
+.telon { position: fixed; z-index: var(--capa-telon); inset: 0; visibility: hidden; background: var(--harina) var(--grano); color: var(--azul); }
+.con-telon .telon, .telon--carga { visibility: visible; }
+/* Si algo impide que arranque, la carga no puede quedarse tapando la página. */
+.telon--carga { animation: soltar 0.4s 7s forwards; }
+.con-telon .telon--carga { animation: none; }
+@keyframes soltar { to { visibility: hidden; opacity: 0; } }
+.carga { position: absolute; inset: 1.4rem var(--margen) clamp(1.5rem, 6svh, 4rem); display: flex; flex-direction: column-reverse; max-width: none; justify-content: space-between; }
+.carga__cifra { --ancho: 50; font: 34 min(43vw, 74svh)/0.74 var(--titulo); font-variation-settings: "wdth" var(--ancho); letter-spacing: -0.03em; }
+.telon:not(.telon--carga) .carga { display: none; }
+@media (scripting: none) { .telon { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   body { transition: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .telon { display: none; }
 }

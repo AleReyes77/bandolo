@@ -1,10 +1,10 @@
 # Créditos
 
-Bandolo es un restaurante inventado. Las personas, los lugares y los platos de las fotos no tienen relación con él.
+La Casa del Mattarello es un restaurante inventado. Las personas, los lugares y los platos de las fotos no tienen relación con él.
 
 ## Fotografías
 
-De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encuadraron y se guardaron en AVIF y WebP con `scripts/media/fotos.mjs`, que espera cada original con el nombre de la primera columna.
+De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encuadraron, se revelaron con un mismo tono y se guardaron en AVIF y WebP con `scripts/media/fotos.mjs`, que espera cada original con el nombre de la primera columna.
 
 | Archivo | Qué muestra | Autor | Original |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encua
 | `tartar` | Tartara di manzo | Andreas Conrad (FontRowSociety_net) | [8985mHRHi2w](https://unsplash.com/photos/8985mHRHi2w) |
 | `curado` | Pesce curato | Peter Muniz | [SIz6An9r0Uc](https://unsplash.com/photos/SIz6An9r0Uc) |
 | `ravioli` | Ravioli in brodo | Yoav Aziz | [EGRJe6BHG9I](https://unsplash.com/photos/EGRJe6BHG9I) |
-| `bandolo` | Il bandolo | gabbiistudios | [JgxMtPhJUj4](https://unsplash.com/photos/JgxMtPhJUj4) |
+| `chitarra` | Spaghetti alla chitarra | litoon dev | [DZ8IvZTTIUo](https://unsplash.com/photos/DZ8IvZTTIUo) |
 | `risotto` | Risotto allo zafferano | Andreas Conrad (FontRowSociety_net) | [eCgCKk0-9cw](https://unsplash.com/photos/eCgCKk0-9cw) |
 | `trufa` | Tagliatelle al tartufo | Vincent Dörig | [-iPCD8Rpve4](https://unsplash.com/photos/-iPCD8Rpve4) |
 | `lubina` | Branzino | Amy Vann | [CVQcjon9ULs](https://unsplash.com/photos/CVQcjon9ULs) |
@@ -21,7 +21,10 @@ De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encua
 | `limon` | Limone | Ionela Mat | [AKKA80RmL34](https://unsplash.com/photos/AKKA80RmL34) |
 | `tiramisu` | Tiramisù | mediha ekici | [v5m_Dm7BQ_c](https://unsplash.com/photos/v5m_Dm7BQ_c) |
 | `manos` | Mano con pasta fresca | Giusi Borrasi | [c-eipLL9dac](https://unsplash.com/photos/c-eipLL9dac) |
-| `yemas` | Harina y yemas | Wendy Rake | [5evEHNh-Ft4](https://unsplash.com/photos/5evEHNh-Ft4) |
+| `mattarello` | Rodillo con harina | Libby Penner | [WMDXhNDEiw4](https://unsplash.com/photos/WMDXhNDEiw4) |
+| `huevos` | Masa, rodillo y huevos | Ian Talmacs | [zsTz9slkspg](https://unsplash.com/photos/zsTz9slkspg) |
+| `amasar` | Manos amasando | Ian Talmacs | [gxH4ysmW8IA](https://unsplash.com/photos/gxH4ysmW8IA) |
+| `cortar` | Pasta recién cortada | Margaret Jaszowska | [Fkvz1ys02U4](https://unsplash.com/photos/Fkvz1ys02U4) |
 | `pueblo` | Pueblo de Abruzzo | Claudio Grande | [DXdlxsy_FkE](https://unsplash.com/photos/DXdlxsy_FkE) |
 | `sala-roja` | La sala roja | Kama Tulkibayeva | [BpugFbwxOfw](https://unsplash.com/photos/BpugFbwxOfw) |
 | `cava` | La cava | Andreas Conrad (FontRowSociety_net) | [0i_H-dSMIVI](https://unsplash.com/photos/0i_H-dSMIVI) |
@@ -29,9 +32,9 @@ De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encua
 
 ## Cortometraje «Doce metros»
 
-Montado con `scripts/media/pelicula.mjs` a partir de clips de [Mixkit](https://mixkit.co/license/), con licencia de uso libre: 21057, 16553, 16545, 16517, 32201, 48899, 43893, 2433 y 51655.
+Montado con `scripts/media/pelicula.mjs` a partir de clips de [Mixkit](https://mixkit.co/license/), con licencia de uso libre: 21057, 42463, 16553, 42464, 42467, 14325, 14349, 48899, 43893, 2433 y 51655.
 
-La música es original: un vals en tres por cuatro generado por `scripts/media/musica.py`.
+La música es original: un vals en tres por cuatro generado por `scripts/media/musica.py`. Es la misma que suena de fondo en el sitio cuando se enciende el sonido.
 
 ## Tipografías
 
@@ -40,9 +43,9 @@ De [Collletttivo](https://www.collletttivo.it/), un taller tipográfico italiano
 - **Halibut**, variable en peso y ancho, para los títulos.
 - **Ronzino**, para el texto.
 
-## Fuentes sobre la mugnaia
+## Fuentes
 
-- [Gambero Rosso](https://www.gamberorosso.it/notizie/rubriche/storie/mugnaia-pasta-abruzzese/)
-- [Maccheroni alla molinara](https://www.wikiwand.com/en/articles/Maccheroni_alla_molinara)
+- Los spaghetti alla chitarra: [Wikipedia](https://en.wikipedia.org/wiki/Spaghetti_alla_chitarra) e [italia.it](https://www.italia.it/es/abruzos/que-hacer/pizza-donato-de-santis-historia-maccheroni-alla-chitarra)
+- El papel azul de la pasta: [archivo histórico de Barilla](https://www.barillagroup.com/en/stories/stories-list/blue-box-history-pasta/)
 
-Que cada ración sea un solo hilo es una decisión de este restaurante ficticio, no parte de la receta tradicional.
+Pedir por metros es una decisión de este restaurante ficticio, no una costumbre de Abruzzo.

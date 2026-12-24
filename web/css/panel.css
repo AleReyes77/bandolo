@@ -4,12 +4,12 @@
 .panel h2 { margin: 2.6rem 0 0.5rem; font-size: 1.9rem; }
 .panel__cabeza { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; }
 .panel__cabeza nav { display: flex; gap: 1.2rem; }
-.panel button, .panel select, .panel input { min-height: 2.6rem; padding: 0.3rem 0.8rem; border: 1.5px solid var(--tinta); border-radius: 0.5rem; background: var(--burrata); }
-.panel button { cursor: pointer; background: var(--amarone); color: var(--mortadela); }
+.panel button, .panel select, .panel input { min-height: 2.6rem; padding: 0.3rem 0.8rem; border: 1.5px solid var(--tinta); border-radius: 0.5rem; background: var(--blanco); }
+.panel button { cursor: pointer; background: var(--azul); color: var(--blanco); }
 .panel__vacio { margin-top: 3rem; font-size: 1.2rem; }
 .panel__tabla { margin-top: 1rem; overflow-x: auto; }
 .panel table { width: 100%; min-width: 62rem; border-collapse: collapse; font-size: 0.95rem; }
-.panel th, .panel td { padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1.5px solid rgb(59 9 24 / 0.25); text-align: left; vertical-align: top; }
+.panel th, .panel td { padding: 0.8rem 1rem 0.8rem 0; border-bottom: 1.5px solid var(--linea); text-align: left; vertical-align: top; }
 .panel td form { display: flex; gap: 0.4rem; }
 .panel__cancelada td:not(:last-child), .panel__ausente td:not(:last-child) { text-decoration: line-through; }
 .panel li { padding: 0.35rem 0; }

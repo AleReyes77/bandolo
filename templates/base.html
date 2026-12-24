@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ shell.title }}</title>
   <meta name="description" content="{{ shell.description }}">
-  <meta name="theme-color" content="#3b0918">
+  <meta name="theme-color" content="#1a3bd1">
   {% if shell.indexed %}
   <link rel="canonical" href="{{ shell.url }}">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:site_name" content="Bandolo">
+  <meta property="og:site_name" content="La Casa del Mattarello">
   <meta property="og:title" content="{{ shell.title }}">
   <meta property="og:description" content="{{ shell.description }}">
   <meta property="og:url" content="{{ shell.url }}">
   <meta property="og:image" content="{{ shell.image }}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="La palabra bandolo escrita con un solo hilo de pasta">
+  <meta property="og:image:alt" content="La palabra mattarello escrita con un hilo de pasta sobre un rodillo de madera">
   <meta name="twitter:card" content="summary_large_image">
   {% else %}
   <meta name="robots" content="noindex">
@@ -28,14 +28,16 @@
   <link rel="stylesheet" href="{{ shell.css }}">
   <script type="module" src="{{ shell.js }}"></script>
 </head>
-<body data-pagina="{{ shell.page }}" data-tono="{% block tone %}rosa{% endblock %}">
+<body data-pagina="{{ shell.page }}" data-tono="{% block tone %}harina{% endblock %}">
   <a class="saltar" href="#contenido">Ir al contenido</a>
   <header class="barra">
-    <a class="barra__marca" href="/" aria-label="Bandolo, inicio">{% include "partials/firma.svg" %}</a>
+    <a class="barra__marca" href="/" aria-label="La Casa del Mattarello, inicio">{% include "partials/firma.svg" %}</a>
+    <p class="barra__hoy dato"><span>Elice <time data-hora>{{ shell.time }}</time></span> <span>{{ shell.today }}</span></p>
     <nav aria-label="Principal">
-      <a href="/carta">Carta</a>
-      <a class="barra__sala" href="/#sala">La sala</a>
-      <a class="boton boton--barra" href="/#reservar">Reservar mesa</a>
+      <button class="sonido" type="button" data-sonido aria-pressed="false"><svg viewBox="0 0 28 12" aria-hidden="true" focusable="false"><path d="M1 6h26"/><path d="M1 6q3.25-9 6.5 0t6.5 0 6.5 0 6.5 0"/></svg><span>Sonido</span></button>
+      <a class="barra__carta" href="/carta">Carta</a>
+      <button class="barra__menu" type="button" data-menu aria-haspopup="dialog">Menú</button>
+      <a class="boton boton--barra" href="/#reservar">Reservar<span> mesa</span></a>
     </nav>
   </header>
   <canvas class="escena" aria-hidden="true"></canvas>
@@ -43,5 +45,11 @@
     {% block content %}{% endblock %}
   </main>
   {% block footer %}{% include "partials/pie.html" %}{% endblock %}
+  <canvas class="cuerdas" aria-hidden="true"></canvas>
+  <p class="indice dato" aria-hidden="true"><span data-indice>01</span> / 05 <span data-indice-nombre></span></p>
+  {% include "partials/menu.html" %}
+  <div class="telon{% if shell.arrival %} telon--carga{% endif %}" aria-hidden="true">
+    {% if shell.arrival %}<p class="carga"><span class="carga__cifra" data-carga>0</span><span class="dato">Extendiendo la masa</span></p>{% endif %}
+  </div>
 </body>
 </html>

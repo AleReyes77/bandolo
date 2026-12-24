@@ -1,5 +1,8 @@
 //! Datos ya preparados para plantillas y para la API.
 
+use std::{convert::Infallible, future::ready};
+
+use axum::{extract::FromRequestParts, http::request::Parts};
 use jiff::{Zoned, civil::Date};
 use serde::Serialize;
 
@@ -23,15 +26,34 @@ pub struct Shell {
     pub description: String,
     pub url: String,
     pub image: String,
-    /// Nombre de la página para el navegador: decide qué dibuja el hilo.
+    /// Nombre de la página para el navegador: decide qué dibuja la escena.
     pub page: &'static str,
     /// Las páginas personales no deben aparecer en buscadores.
     pub indexed: bool,
+    /// Quien llega de fuera ve la carga; quien ya estaba dentro, no.
+    pub arrival: bool,
+    /// Qué se sirve hoy y qué hora es en el restaurante.
+    pub today: String,
+    pub time: String,
+}
+
+/// Si la visita empieza aquí. El navegador lo declara en cada solicitud; si no
+/// dice nada, la página se muestra sin carga.
+pub struct Arrival(pub bool);
+
+impl<S: Sync> FromRequestParts<S> for Arrival {
+    type Rejection = Infallible;
+
+    fn from_request_parts(parts: &mut Parts, _: &S) -> impl Future<Output = Result<Self, Self::Rejection>> {
+        let site = parts.headers.get("sec-fetch-site").and_then(|site| site.to_str().ok());
+        ready(Ok(Self(site.is_some_and(|site| site != "same-origin"))))
+    }
 }
 
 impl Shell {
     pub fn new(state: &AppState, page: &'static str, path: &str, title: &str, description: &str) -> Self {
         let base = &state.config.base_url;
+        let now = calendar::now();
         Self {
             css: state.assets.url("app.css"),
             js: state.assets.url("app.js"),
@@ -41,7 +63,15 @@ impl Shell {
             image: format!("{base}/static/img/compartir.webp"),
             page,
             indexed: true,
+            arrival: false,
+            today: calendar::today_line(now.date()),
+            time: format!("{:02}:{:02}", now.hour(), now.minute()),
         }
+    }
+
+    pub fn arriving(mut self, Arrival(arrival): Arrival) -> Self {
+        self.arrival = arrival;
+        self
     }
 
     pub fn private(mut self) -> Self {

@@ -2,15 +2,17 @@
 import gsap from "gsap";
 import { all, calm, one } from "../lib/dom";
 import { ApiError, getDays, getHours, post, type Day, type FieldError } from "../lib/api";
+import type { Page } from "../lib/page";
 import type { Choreography } from "../scene/choreography";
+import { go } from "../ui/router";
 
 interface Price { slug: string; metres: number; price: number; pairing: number }
 
 const euros = (cents: number) => new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: true }).format(cents / 100);
 const isAbort = (error: unknown) => error instanceof DOMException && error.name === "AbortError";
 
-export function startBooking(choreography: Choreography | null) {
-  const form = one<HTMLFormElement>(".reserva");
+export function startBooking(page: Page, choreography: Choreography | null) {
+  const form = one<HTMLFormElement>(".reserva", page.main);
   const data = one("#precios")?.textContent;
   if (!form || !data) return;
   const prices = JSON.parse(data) as Price[];
@@ -184,7 +186,7 @@ export function startBooking(choreography: Choreography | null) {
         const { url } = await post<{ url: string }>("/api/reservas", booking, key);
         find("[data-envio]").textContent = "Mesa apartada";
         choreography?.impose("lazo");
-        window.setTimeout(() => window.location.assign(url), calm || !choreography ? 0 : 1300);
+        window.setTimeout(() => void go(url, { quiet: true }), calm || !choreography ? 0 : 900);
         return; // el botón se queda quieto hasta cambiar de página
       }
     } catch (error) {
@@ -200,9 +202,6 @@ export function startBooking(choreography: Choreography | null) {
 
   refresh();
   // El calendario se pide al acercarse, no al abrir la página.
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry?.isIntersecting) return;
-    observer.disconnect();
-    void load("todo");
-  }, { rootMargin: "100% 0px" }).observe(form);
+  page.watch(form, () => void load("todo"), { margin: "100% 0px", once: true });
+  page.onEnd(() => loading?.abort());
 }

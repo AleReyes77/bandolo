@@ -1,10 +1,11 @@
-/** Botones que atraen el cursor y una yema que lo acompaña. */
+/** Botones que atraen el cursor y un punto que lo acompaña y dice qué se puede hacer. */
 import gsap from "gsap";
 import { all, calm, finePointer } from "../lib/dom";
+import type { Page } from "../lib/page";
 
-export function magnetize() {
+export function magnetize(page: Page | null, root: ParentNode = page?.main ?? document) {
   if (!finePointer || calm) return;
-  for (const button of all("[data-iman]")) {
+  for (const button of all("[data-iman]", root)) {
     const x = gsap.quickTo(button, "x", { duration: 0.5, ease: "elastic.out(1, 0.45)" });
     const y = gsap.quickTo(button, "y", { duration: 0.5, ease: "elastic.out(1, 0.45)" });
     button.addEventListener("pointermove", (event) => {
@@ -19,25 +20,36 @@ export function magnetize() {
   }
 }
 
+const ACTIONS = "a, button, label, summary, video";
+
 export function followPointer() {
   if (!finePointer || calm) return;
-  const yolk = document.createElement("div");
-  yolk.className = "yema";
-  yolk.setAttribute("aria-hidden", "true");
-  document.body.append(yolk);
-  gsap.set(yolk, { xPercent: -50, yPercent: -50, scale: 0 });
-  const x = gsap.quickTo(yolk, "x", { duration: 0.32, ease: "power3.out" });
-  const y = gsap.quickTo(yolk, "y", { duration: 0.32, ease: "power3.out" });
-  const [wide, tall] = ["scaleX", "scaleY"].map((side) => gsap.quickTo(yolk, side, { duration: 0.28, ease: "power3.out" })) as [gsap.QuickToFunc, gsap.QuickToFunc];
-  const size = (value: number) => {
-    wide(value);
-    tall(value);
+  const cursor = document.createElement("div");
+  cursor.className = "cursor";
+  cursor.dataset.estado = "nada";
+  cursor.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  cursor.append(text);
+  const front = () => (document.querySelector("dialog[open]") ?? document.body).append(cursor);
+  front();
+  gsap.set(cursor, { xPercent: -50, yPercent: -50 });
+  const x = gsap.quickTo(cursor, "x", { duration: 0.28, ease: "power3.out" });
+  const y = gsap.quickTo(cursor, "y", { duration: 0.28, ease: "power3.out" });
+  const read = (event: PointerEvent) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const label = target?.closest(ACTIONS) ? null : target?.closest<HTMLElement>("[data-cursor]")?.dataset.cursor;
+    const state = label ? "dice" : target?.closest("input, textarea") ? "nada" : target?.closest(ACTIONS) ? "anillo" : "punto";
+    if (label) text.textContent = label;
+    if (cursor.dataset.estado !== state) cursor.dataset.estado = state;
+    // Un diálogo abierto tapa todo lo demás: el punto tiene que estar dentro.
+    if (cursor.parentElement !== (target?.closest("dialog") ?? document.body)) front();
   };
   window.addEventListener("pointermove", (event) => {
     x(event.clientX);
     y(event.clientY);
-    const target = event.target instanceof Element ? event.target : null;
-    size(target?.closest("a, button, label, input, textarea, video, dialog") ? 0 : 1);
+    read(event);
   }, { passive: true });
-  document.documentElement.addEventListener("pointerleave", () => size(0));
+  // Al bajar sin mover el ratón también cambia lo que hay debajo.
+  document.addEventListener("pointerover", read, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => (cursor.dataset.estado = "nada"));
 }

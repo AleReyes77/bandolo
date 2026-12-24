@@ -8,16 +8,16 @@
 .opciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .ficha { position: relative; display: block; cursor: pointer; }
 .ficha input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.ficha span { display: block; min-height: 2.75rem; padding: 0.6rem 0.95rem; border: 1.5px solid var(--tinta); border-radius: 0.6rem; line-height: 1.35; transition: background-color var(--rapido), color var(--rapido); }
+.ficha span { display: block; min-height: 2.75rem; padding: 0.6rem 0.95rem; border: 1.5px solid var(--tinta); border-radius: 0.2rem; line-height: 1.35; transition: background-color var(--rapido), color var(--rapido); }
 .ficha b { font-weight: 500; }
 .ficha--corta span { min-width: 2.75rem; padding-inline: 0.5rem; text-align: center; }
-.ficha:hover span { background: rgb(59 9 24 / 0.12); }
-.ficha:has(:checked) span { background: var(--amarone); color: var(--yema); }
+.ficha:hover span { background: color-mix(in srgb, currentColor 14%, transparent); }
+.ficha:has(:checked) span { background: var(--harina); color: var(--noche); }
 .ficha:has(:focus-visible) span { outline: 3px solid var(--tinta); outline-offset: 3px; }
 .ficha:has(:disabled) { cursor: not-allowed; }
-.ficha:has(:disabled) span { background: none; border-color: transparent; color: rgb(59 9 24 / 0.72); }
+.ficha:has(:disabled) span { background: none; border-color: transparent; color: color-mix(in srgb, var(--tinta) 78%, var(--fondo)); }
 .casilla { display: flex; align-items: center; gap: 0.7rem; min-height: 2.75rem; margin-top: 0.7rem; cursor: pointer; }
-.casilla input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--amarone); }
+.casilla input { width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--harina); }
 
 .dias { display: flex; gap: 0.4rem; min-height: 6.4rem; margin-inline: -0.3rem; padding: 0.3rem 0.3rem 0.9rem; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--tinta) transparent; overscroll-behavior-x: contain; }
 .dias[aria-busy="true"] { opacity: 0.45; }
@@ -31,8 +31,8 @@
 .campo { display: grid; align-content: start; gap: 0.4rem; }
 .campo--ancho { grid-column: 1 / -1; }
 .campo label { font-weight: 500; }
-.campo input, .campo textarea { width: 100%; min-height: 3rem; padding: 0.65rem 0.8rem; border: 1.5px solid var(--tinta); border-radius: 0.6rem; background: rgb(255 255 255 / 0.42); resize: vertical; }
-.campo input:focus, .campo textarea:focus { background: var(--burrata); }
+.campo input, .campo textarea { width: 100%; min-height: 3rem; padding: 0.65rem 0.8rem; border: 1.5px solid var(--tinta); border-radius: 0.2rem; background: rgb(255 255 255 / 0.1); resize: vertical; }
+.campo input:focus, .campo textarea:focus { background: var(--blanco); color: var(--noche); }
 .campo [aria-invalid] { border-width: 3px; }
 .campo__error { font-size: 0.9rem; font-weight: 500; line-height: 1.35; }
 

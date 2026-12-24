@@ -1,6 +1,6 @@
 @font-face { font-family: Halibut; src: url("/static/fonts/halibut.woff2") format("woff2"); font-weight: 20 100; font-stretch: 50% 200%; }
 @font-face { font-family: Ronzino; src: url("/static/fonts/ronzino-400.woff2") format("woff2"); }
-body { min-height: 100svh; margin: 0; display: grid; place-items: center start; background: #3b0918; color: #f6d3cc; font: 1.15rem/1.5 Ronzino, sans-serif; }
+body { min-height: 100svh; margin: 0; display: grid; place-items: center start; background: #1a3bd1; color: #efeeea; font: 1.15rem/1.5 Ronzino, sans-serif; }
 main { padding: 8vw; }
 h1 { margin: 0; font: 34 clamp(3rem, 10vw, 9rem)/1 Halibut, serif; font-stretch: 110%; text-wrap: balance; }
-a { color: #f5a81c; }
+a { color: inherit; text-underline-offset: 0.2em; }

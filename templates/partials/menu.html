@@ -1,0 +1,26 @@
+<dialog class="menu" aria-label="Menú">
+  <div class="menu__cabeza">
+    <p class="dato">Elice <time data-hora>{{ shell.time }}</time></p>
+    <button class="barra__menu" type="button" data-cerrar-menu>Cerrar</button>
+  </div>
+  <ul class="menu__enlaces">
+    <li><a href="/#rodillo">El rodillo</a></li>
+    <li><a href="/#chitarra">La chitarra</a></li>
+    <li><a href="/carta">La carta</a></li>
+    <li><a href="/#sala">La sala</a></li>
+    <li><a href="/#reservar">Reservar mesa</a></li>
+  </ul>
+  <div class="menu__fotos" aria-hidden="true">
+    <img alt="" width="960" height="1200" data-src="/static/img/mattarello-960.webp">
+    <img alt="" width="960" height="1200" data-src="/static/img/cortar-960.webp">
+    <img alt="" width="840" height="1050" data-src="/static/img/chitarra-840.webp">
+    <img alt="" width="1200" height="1600" data-src="/static/img/sala-roja-1200.webp">
+    <img alt="" width="1600" height="800" data-src="/static/img/cava-1600.webp">
+  </div>
+  <div class="menu__pie">
+    <p>{{ address }}</p>
+    <p><a href="tel:+390850000012">{{ phone }}</a></p>
+    <p>{{ shell.today }}</p>
+    <p><button class="enlace" type="button" data-sonido aria-pressed="false">Sonido</button></p>
+  </div>
+</dialog>

@@ -12,6 +12,21 @@ const THREAD = /* glsl */ `
   }
 `;
 
+/** Bajo el telón no se dibuja nada: `corte` es su borde, en píxeles desde abajo. */
+const CUT = /* glsl */ `
+  uniform float corte;
+  bool hidden() { return gl_FragCoord.y < corte; }
+`;
+
+const NOISE = /* glsl */ `
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(41.7, 289.3))) * 43758.5453); }
+  float grain(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  }
+`;
+
 /** Altura máxima que cabe en el mapa de sombras. */
 const HEIGHT = "4.0";
 
@@ -58,7 +73,9 @@ export const shadowFragment = /* glsl */ `
   uniform vec4 sombra;
   in vec2 uvs;
   out vec4 color;
+  ${CUT}
   void main() {
+    if (hidden()) discard;
     float contact = texture(alturas, uvs + paso * 0.5).g;
     float thrown = texture(alturas, uvs + paso * 1.6).g;
     float a = max(contact * 0.85, thrown * 0.6) * sombra.a;
@@ -105,20 +122,16 @@ export const threadFragment = /* glsl */ `
   uniform sampler2D alturas;
   uniform vec2 paso;
   uniform float radio;
-  uniform float tinta;
   in vec3 normals;
   in vec4 clip;
   in vec3 spot;
   in vec2 skin;
   out vec4 color;
+  ${CUT}
   ${LIGHT}
-  float hash(vec2 p) { return fract(sin(dot(p, vec2(41.7, 289.3))) * 43758.5453); }
-  float grain(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-  }
+  ${NOISE}
   void main() {
+    if (hidden()) discard;
     // Otro tramo más alto, hacia la luz, tapa este.
     vec2 uvs = clip.xy / clip.w * 0.5 + 0.5;
     float dark = 0.0;
@@ -136,8 +149,7 @@ export const threadFragment = /* glsl */ `
     yolk += (skinB - 0.5) * vec3(0.05, 0.045, 0.02);
     // Harina: motas claras donde pega la luz.
     yolk = mix(yolk, vec3(1.0, 0.96, 0.86), smoothstep(0.74, 0.96, skinA) * 0.38 * light);
-    vec3 squid = shade(n, light, vec3(0.045, 0.02, 0.03), vec3(0.15, 0.09, 0.1), vec3(0.34, 0.25, 0.25), 0.62);
-    color = vec4(mix(yolk, squid, tinta), 1.0);
+    color = vec4(yolk, 1.0);
   }
 `;
 
@@ -152,8 +164,163 @@ export const dotVertex = /* glsl */ `
 export const dotFragment = /* glsl */ `
   in vec3 normals;
   out vec4 color;
+  ${CUT}
   ${LIGHT}
   void main() {
+    if (hidden()) discard;
     color = vec4(shade(normalize(normals), 1.0, vec3(0.13, 0.2, 0.05), vec3(0.42, 0.5, 0.14), vec3(0.74, 0.78, 0.36), 0.7), 1.0);
+  }
+`;
+
+/** El rodillo. La veta depende del punto de la madera, así que gira con él. */
+export const pinVertex = /* glsl */ `
+  out vec3 normals;
+  out vec3 wood;
+  void main() {
+    normals = normalize(mat3(modelViewMatrix) * normal);
+    wood = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const pinFragment = /* glsl */ `
+  uniform float cuerpo;
+  uniform float grosor;
+  in vec3 normals;
+  in vec3 wood;
+  out vec4 color;
+  ${LIGHT}
+  ${NOISE}
+  float hash3(vec3 p) { return fract(sin(dot(p, vec3(41.7, 289.3, 113.5))) * 43758.5453); }
+  float mist(vec3 p) {
+    vec3 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    vec4 a = vec4(hash3(i), hash3(i + vec3(1, 0, 0)), hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)));
+    vec4 b = vec4(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1)));
+    vec4 c = mix(a, b, f.z);
+    return mix(mix(c.x, c.y, f.x), mix(c.z, c.w, f.x), f.y);
+  }
+  void main() {
+    vec3 p = wood / grosor;
+    float angle = atan(p.z, p.y);
+    // Los anillos del árbol, cortados a lo largo por el torno.
+    float sway = grain(vec2(p.x * 0.16, 2.0)) * 1.1 + grain(vec2(p.x * 0.5, p.y * 0.7 + 9.0)) * 0.24;
+    float ring = length(p.yz - vec2(0.55 + sway, -0.35)) * 7.0;
+    float band = smoothstep(0.1, 0.95, abs(fract(ring) * 2.0 - 1.0));
+    float fibre = grain(vec2(p.x * 1.6, angle * 34.0));
+    float fleck = smoothstep(0.7, 0.95, grain(vec2(p.x * 3.4 + 5.0, angle * 15.0)));
+    vec3 beech = mix(vec3(0.9, 0.7, 0.46), vec3(0.72, 0.46, 0.25), band * 0.62 + fibre * 0.26);
+    beech = mix(beech, vec3(0.55, 0.32, 0.17), fleck * 0.3);
+    // Los mangos, más oscuros por las manos; el cuerpo, con harina.
+    float handle = smoothstep(cuerpo - 0.02, cuerpo + 0.05, abs(wood.x));
+    beech = mix(beech, beech * vec3(0.78, 0.68, 0.6), handle);
+    vec3 n = normalize(normals + vec3(fibre - 0.5, band - 0.5, 0.0) * 0.07);
+    vec3 lit = shade(n, 1.0, beech * vec3(0.36, 0.28, 0.27), beech * 0.94, beech * 1.13 + 0.05, 0.17);
+    // La harina se queda a manchas, sin dirección, y se agarra a la fibra.
+    vec3 q = p * 1.15 + 7.0;
+    float patches = 0.0, weight = 0.52;
+    for (int i = 0; i < 4; i++) {
+      patches += weight * mist(q);
+      q = q.yzx * 2.13 + q.zxy * 0.31;
+      weight *= 0.5;
+    }
+    float dust = smoothstep(0.5, 0.7, patches + (fibre - 0.5) * 0.16) * (1.0 - handle);
+    float glow = clamp(dot(n, SUN) * 0.6 + 0.55, 0.25, 1.0);
+    color = vec4(mix(lit, vec3(0.97, 0.95, 0.91) * glow, dust * 0.72), 1.0);
+  }
+`;
+
+/** Sombra del rodillo: una caja de bordes suaves. */
+export const pinShadowVertex = /* glsl */ `
+  out vec2 spot;
+  void main() {
+    spot = position.xy;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+export const pinShadowFragment = /* glsl */ `
+  uniform vec2 mitad;
+  uniform float grosor;
+  uniform vec4 sombra;
+  in vec2 spot;
+  out vec4 color;
+  void main() {
+    vec2 d = abs(spot) - mitad;
+    float a = 1.0 - smoothstep(0.0, grosor * 1.5, length(max(d, 0.0)));
+    a *= a * sombra.a * 1.2;
+    color = vec4(sombra.rgb * a, a);
+  }
+`;
+
+/** Harina en el aire. */
+export const dustVertex = /* glsl */ `
+  in vec2 life;
+  uniform float punto;
+  out float alpha;
+  void main() {
+    alpha = life.x;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = life.y * punto;
+  }
+`;
+
+export const dustFragment = /* glsl */ `
+  in float alpha;
+  out vec4 color;
+  ${CUT}
+  void main() {
+    if (hidden()) discard;
+    float a = smoothstep(0.5, 0.08, length(gl_PointCoord - 0.5)) * alpha;
+    color = vec4(vec3(0.96, 0.94, 0.9) * a, a);
+  }
+`;
+
+/**
+ * Una foto como si fuera una lámina de masa: entra cortada en siete tiras, se
+ * comba con la velocidad de la página y hace ondas donde pasa el cursor.
+ */
+export const photoVertex = /* glsl */ `
+  uniform vec4 caja;
+  uniform float empuje;
+  out vec2 uvs;
+  void main() {
+    uvs = uv;
+    vec2 p = caja.xy + position.xy * caja.zw;
+    p.y += empuje * sin(uv.x * 3.14159265);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 0.0, 1.0);
+  }
+`;
+
+export const photoFragment = /* glsl */ `
+  uniform sampler2D foto;
+  uniform vec4 encuadre;
+  uniform vec4 ventana;
+  uniform float abierta;
+  uniform float lado;
+  uniform vec3 dedo;
+  uniform float tiempo;
+  uniform float forma;
+  in vec2 uvs;
+  out vec4 color;
+  ${CUT}
+  const float STRIPS = 7.0;
+  void main() {
+    if (hidden()) discard;
+    vec2 p = ventana.xy + uvs * ventana.zw;
+    float strip = floor(p.x * STRIPS);
+    float turn = lado > 0.0 ? strip : STRIPS - 1.0 - strip;
+    float open = clamp(abierta * 1.5 - turn / STRIPS * 0.5, 0.0, 1.0);
+    open = 1.0 - pow(1.0 - open, 3.0);
+    float v = p.y + (1.0 - open) * 1.02 * lado * (mod(strip, 2.0) * 2.0 - 1.0);
+    if (v < 0.0 || v > 1.0) discard;
+    vec2 at = vec2(p.x, v);
+    vec2 reach = (at - dedo.xy) * vec2(forma, 1.0);
+    float far = length(reach);
+    float wave = sin(far * 34.0 - tiempo * 7.0) * exp(-far * 5.5) * dedo.z;
+    at += (far > 1e-4 ? reach / far : vec2(0.0)) * wave * 0.022;
+    vec2 t = encuadre.xy + clamp(at, 0.0, 1.0) * encuadre.zw;
+    vec3 c = texture(foto, vec2(t.x, 1.0 - t.y)).rgb;
+    color = vec4(c + wave * 0.07, 1.0);
   }
 `;

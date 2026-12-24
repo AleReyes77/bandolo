@@ -62,12 +62,12 @@ mod tests {
         let check = |name: &'static str, value: &'static str| {
             let mut headers = HeaderMap::new();
             headers.insert(name, HeaderValue::from_static(value));
-            is_same_site(&headers, "https://bandolo.test")
+            is_same_site(&headers, "https://mattarello.test")
         };
         assert!(check("sec-fetch-site", "same-origin"));
         assert!(!check("sec-fetch-site", "cross-site"));
-        assert!(check("origin", "https://bandolo.test"));
+        assert!(check("origin", "https://mattarello.test"));
         assert!(!check("origin", "https://otro.test"));
-        assert!(!is_same_site(&HeaderMap::new(), "https://bandolo.test"));
+        assert!(!is_same_site(&HeaderMap::new(), "https://mattarello.test"));
     }
 }

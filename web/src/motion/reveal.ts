@@ -3,11 +3,11 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { all, calm } from "../lib/dom";
+import type { Page } from "../lib/page";
 
-export function revealTexts() {
+export function revealTexts(page: Page) {
   if (calm) return;
-  for (const element of all("[data-aparece]")) {
-    if (element.matches("figure")) continue; // sus fotos ya entran en tiras
+  for (const element of all("[data-aparece]", page.main)) {
     let trigger: ScrollTrigger | null = null;
     SplitText.create(element, {
       type: "lines",

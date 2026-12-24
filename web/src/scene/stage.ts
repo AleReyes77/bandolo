@@ -1,10 +1,13 @@
-/** Dibuja el hilo sobre la página, con su sombra. */
+/** Dibuja sobre la página las fotos, el hilo, el rodillo y la harina. */
 import {
   AddEquation, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, Color, CustomBlending, DataTexture, FloatType, GLSL3, LinearFilter, MaxEquation, Mesh,
   NearestFilter, NoBlending, OneFactor, OneMinusSrcAlphaFactor, PerspectiveCamera, PlaneGeometry, RGBAFormat, Scene, ShaderMaterial, SphereGeometry,
   Vector2, Vector4, WebGLRenderer, WebGLRenderTarget,
 } from "three";
+import { Dust } from "./dust";
 import * as glsl from "./glsl";
+import { Photos } from "./photos";
+import { Pin } from "./pin";
 import { buildShapes, HALF_HEIGHT, NARROW, POINTS, type ShapeSet } from "./shapes";
 import { Thread, type Pose } from "./thread";
 
@@ -38,6 +41,11 @@ export class Stage {
   halfWidth = 0;
   dotScale = 0;
   shadow = 0.5;
+  readonly pin: Pin;
+  readonly dust: Dust;
+  readonly photos: Photos;
+  /** Borde del telón, en píxeles de la ventana; nada se dibuja por debajo. */
+  curtain: number | null = null;
 
   private readonly renderer: WebGLRenderer;
   private readonly camera = new PerspectiveCamera(FOV, 1, 0.1, 60);
@@ -47,6 +55,7 @@ export class Stage {
   private readonly scene = new Scene();
   private readonly uniforms;
   private readonly dot: Mesh;
+  private readonly cut = { value: 0 };
   private ratio = Math.min(window.devicePixelRatio, MAX_RATIO);
   private slow = 0;
 
@@ -62,10 +71,10 @@ export class Stage {
     this.uniforms = {
       hilo: { value: this.texture },
       radio: { value: 0.1 },
-      tinta: { value: 0 },
       alturas: { value: this.heights.texture },
       paso: { value: new Vector2() },
-      sombra: { value: new Vector4(0.12, 0.01, 0.05, 0.5) },
+      sombra: { value: new Vector4(0.03, 0.04, 0.16, 0.5) },
+      corte: this.cut,
     };
     const material = (vertexShader: string, fragmentShader: string) =>
       new ShaderMaterial({ glslVersion: GLSL3, vertexShader, fragmentShader, uniforms: this.uniforms });
@@ -89,7 +98,10 @@ export class Stage {
     this.dot = this.mesh(new SphereGeometry(1, 28, 20), material(glsl.dotVertex, glsl.dotFragment));
     this.dot.renderOrder = 2;
     for (const mesh of [pasta, this.dot]) (mesh.material as ShaderMaterial).blending = NoBlending;
-    this.scene.add(floor, pasta, this.dot);
+    this.photos = new Photos(this.renderer, this.cut);
+    this.pin = new Pin(this.uniforms.sombra);
+    this.dust = new Dust(this.cut);
+    this.scene.add(this.photos.group, floor, pasta, this.dot, this.pin.group, this.dust.points);
     this.set = this.resize();
   }
 
@@ -109,6 +121,8 @@ export class Stage {
     this.renderer.setSize(width, height, false);
     this.heights.setSize(Math.round(width / 2), Math.round(height / 2));
     this.set = buildShapes(aspect);
+    this.pin.resize(this.halfWidth, aspect);
+    this.dust.resize(this.halfWidth, height * this.ratio);
     return this.set;
   }
 
@@ -131,9 +145,12 @@ export class Stage {
     this.adapt(dt);
     this.thread.step(pose, time, dt, calm);
     this.texture.needsUpdate = true;
-    const { radio, tinta, paso, sombra } = this.uniforms;
+    this.pin.step(dt);
+    this.dust.step(time, dt);
+    this.photos.step(this.length(1), this.halfWidth, HALF_HEIGHT, time, dt);
+    this.cut.value = this.curtain === null ? 0 : (this.canvas.clientHeight - this.curtain) * this.ratio;
+    const { radio, paso, sombra } = this.uniforms;
     radio.value = this.thread.radius;
-    tinta.value = this.thread.ink;
     // La luz viene de arriba a la izquierda; la sombra cae al otro lado.
     const reach = Math.max(0.1, this.thread.radius * 1.5);
     paso.value.set((-0.6 * reach) / (this.halfWidth * 2), (0.8 * reach) / (HALF_HEIGHT * 2));
@@ -159,5 +176,6 @@ export class Stage {
     this.slow = 0;
     this.ratio = Math.max(MIN_RATIO, this.ratio * 0.82);
     this.renderer.setPixelRatio(this.ratio);
+    this.dust.resize(this.halfWidth, this.canvas.clientHeight * this.ratio);
   }
 }

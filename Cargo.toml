@@ -1,9 +1,9 @@
 [package]
-name = "bandolo"
+name = "mattarello"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "Restaurante italiano de un solo hilo: Axum, SQLite y una escena WebGL."
+description = "La Casa del Mattarello: restaurante de pasta extendida a mano. Axum, SQLite y una escena WebGL."
 publish = false
 
 [dependencies]

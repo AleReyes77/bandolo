@@ -1,10 +1,14 @@
 /**
- * Las fotos aparecen y desaparecen en tiras, como masa que pasa por el cortador
- * de tagliatelle. Solo se mueven transformaciones: lo hace la tarjeta gráfica.
+ * Las fotos aparecen y desaparecen en tiras, como masa que pasa por la chitarra.
+ * Con escena 3D y ratón las dibuja la escena; en un teléfono, estas tiras de HTML,
+ * que siguen el dedo sin retraso.
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { all, calm } from "../lib/dom";
+import { all, calm, finePointer } from "../lib/dom";
+import type { Page } from "../lib/page";
+import type { Choreography } from "../scene/choreography";
+import type { Reveal } from "../scene/photos";
 
 const STRIPS = 7;
 const HIDDEN = 102;
@@ -33,7 +37,7 @@ function cut(figure: HTMLElement): HTMLElement[] {
 }
 
 /** Prepara una foto y devuelve cómo mostrarla y ocultarla. */
-export function ribbon(figure: HTMLElement) {
+function ribbon(figure: HTMLElement): Reveal {
   let strips: HTMLElement[] = [];
   let wanted = false;
   const from = (sign: number) => (i: number) => (i % 2 ? sign : -sign) * HIDDEN;
@@ -70,18 +74,23 @@ export function ribbon(figure: HTMLElement) {
   return { show: (sign = 1) => move(true, sign), hide: (sign = 1) => move(false, sign) };
 }
 
-export function cutPhotos() {
+/** `clip` es el marco que la recorta, si no es ella misma. */
+export function photo(figure: HTMLElement, scene: Choreography | null, clip?: HTMLElement): Reveal {
+  return scene && finePointer ? scene.photos.add(figure, clip) : ribbon(figure);
+}
+
+export function cutPhotos(page: Page, scene: Choreography | null) {
   if (calm) return;
-  for (const figure of all("[data-tiras]")) {
-    const photo = ribbon(figure);
+  for (const figure of all("[data-tiras]", page.main)) {
+    const { show, hide } = photo(figure, scene);
     ScrollTrigger.create({
       trigger: figure,
       start: "top 84%",
       end: "bottom 9%",
-      onEnter: () => photo.show(1),
-      onLeave: () => photo.hide(-1),
-      onEnterBack: () => photo.show(-1),
-      onLeaveBack: () => photo.hide(1),
+      onEnter: () => show(1),
+      onLeave: () => hide(-1),
+      onEnterBack: () => show(-1),
+      onLeaveBack: () => hide(1),
     });
   }
 }

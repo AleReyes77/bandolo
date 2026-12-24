@@ -1,8 +1,12 @@
 .titulo { font-size: clamp(2.2rem, 4.6vw, 5.4rem); font-stretch: 104%; letter-spacing: -0.02em; line-height: 1.02; text-wrap: balance; }
 
+/* Datos: hora, coordenadas, medidas y capítulos. */
+.dato { max-width: none; font-size: 0.78rem; font-weight: 500; line-height: 1.5; letter-spacing: 0.07em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+
 /* Título que se estira: cada línea llena su renglón. */
 .masa { min-width: 0; font-size: clamp(3rem, 7.4vw, 9.5rem); line-height: 0.98; letter-spacing: -0.02em; }
 .masa__linea { --ancho: 100; display: block; font-variation-settings: "wdth" var(--ancho); }
+.masa__linea:has(.masa__parte) { white-space: normal; }
 /* Con el alto fijo, estirar las letras no obliga a recalcular el resto de la página. */
 .masa--lista { height: var(--alto); contain: size layout style; }
 .masa--lista .masa__linea { width: max-content; white-space: nowrap; }
@@ -10,7 +14,7 @@
 .firma { width: 100%; fill: none; stroke: currentColor; stroke-width: 2.9; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 
 .boton {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.65rem 1.5rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.8rem; min-height: 3rem; padding: 0.65rem 1.5rem;
   border: 1.5px solid currentColor; border-radius: 99px; background: none; font-weight: 500; line-height: 1.2; text-decoration: none; cursor: pointer;
   transition: background-color var(--rapido), color var(--rapido), border-color var(--rapido);
 }
@@ -18,59 +22,144 @@
 .boton:active { scale: 0.97; }
 .boton--lleno, .boton--grande { background: var(--lleno); border-color: var(--lleno); color: var(--sobre-lleno); }
 .boton--grande { min-height: 4rem; padding: 0.9rem 2.4rem; font-size: 1.2rem; }
-.boton--claro { background: var(--burrata); border-color: var(--burrata); color: var(--amarone); }
-.boton--claro:hover { background: var(--yema); border-color: var(--yema); color: var(--amarone); }
+.boton--claro { background: var(--blanco); border-color: var(--blanco); color: var(--noche); }
+.boton--claro:hover { background: var(--azul); border-color: var(--azul); color: var(--blanco); }
 .boton[aria-disabled="true"] { cursor: progress; opacity: 0.75; }
+/* La flecha sale por la derecha y vuelve a entrar por la izquierda. */
+.boton--flecha::after {
+  --flecha: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M1 6h17M13 1.5 18 6l-5 4.5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3C/svg%3E");
+  content: ""; width: 1.25rem; height: 0.75rem; background: currentColor; mask: var(--flecha) 0 50% / 2.5rem 0.75rem repeat-x;
+}
+.boton--flecha:hover::after { mask-position: 2.5rem 50%; transition: mask-position 0.55s cubic-bezier(0.3, 0.8, 0.2, 1); }
 
-.enlace { padding: 0.6rem 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.enlace, .pie__datos a, .barra__carta {
+  padding: 0.6rem 0; border: 0; text-decoration: none; cursor: pointer;
+  background: linear-gradient(currentColor, currentColor) 100% calc(100% - 0.45rem) / 100% 1px no-repeat; transition: background-size 0.45s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+.enlace:hover, .pie__datos a:hover, .barra__carta:hover { animation: subrayar 0.6s cubic-bezier(0.3, 0.8, 0.2, 1); }
+@keyframes subrayar { 0% { background-size: 100% 1px; background-position: 100% calc(100% - 0.45rem); } 45% { background-size: 0 1px; background-position: 100% calc(100% - 0.45rem); } 46% { background-size: 0 1px; background-position: 0 calc(100% - 0.45rem); } 100% { background-size: 100% 1px; background-position: 0 calc(100% - 0.45rem); } }
 
 .barra {
-  position: fixed; z-index: var(--capa-barra); inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+  position: fixed; z-index: var(--capa-barra); inset: 0 0 auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem 2rem;
   padding: 0.7rem var(--margen); pointer-events: none;
 }
 /* Al bajar se retira todo menos el botón de reservar; al subir un poco, vuelve. */
 .barra::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--fondo); translate: 0 -101%; transition: translate var(--rapido), background-color 0.45s ease; }
-.barra a { pointer-events: auto; transition: opacity var(--rapido), translate var(--rapido), background-color var(--rapido), color var(--rapido), border-color var(--rapido), visibility var(--rapido); }
+.barra > *, .barra nav > * { transition: opacity var(--rapido), translate var(--rapido), background-color var(--rapido), color var(--rapido), border-color var(--rapido), visibility var(--rapido); }
+.barra a, .barra button { pointer-events: auto; }
 .bajando .barra::before { translate: 0 0; }
 .bajando .boton--barra:not(:hover) { background: var(--lleno); border-color: var(--lleno); color: var(--sobre-lleno); }
 .sin-barra .barra:not(:focus-within)::before { translate: 0 -101%; }
-[data-tono="yema"].sin-barra .boton--barra:not(:focus-visible),
-.sin-barra .barra:not(:focus-within) a:not(.boton) { visibility: hidden; opacity: 0; translate: 0 -0.8rem; }
-.barra__marca { width: 6.6rem; padding: 0.2rem 0; }
-.barra__marca .firma { stroke-width: 4.4; }
+[data-tono="azul"].sin-barra .boton--barra:not(:focus-visible),
+.sin-barra .barra:not(:focus-within) :is(.barra__marca, .barra__hoy, .sonido:not(.sonido--suena), .barra__carta, .barra__menu) { visibility: hidden; opacity: 0; translate: 0 -0.8rem; }
+.barra__marca { justify-self: start; width: 8.6rem; padding: 0.2rem 0; }
+.barra__marca .firma { stroke-width: 4; }
 [data-pagina="inicio"]:not(.bajando) .barra__marca:not(:focus-visible) { opacity: 0; translate: 0 -0.6rem; }
-.barra nav { display: flex; align-items: center; gap: clamp(1rem, 2.4vw, 2.4rem); }
-.barra nav a:not(.boton) { padding: 0.7rem 0; text-decoration: none; }
-.barra nav a:not(.boton):hover { text-decoration: underline; }
-.boton--barra { min-height: 2.75rem; padding: 0.4rem 1.2rem; }
+.barra__hoy { display: flex; gap: 1.8rem; }
+.barra nav { display: flex; align-items: center; justify-content: flex-end; gap: clamp(1rem, 2vw, 2rem); }
+.barra__menu { padding: 0.6rem 0; border: 0; background: none; white-space: nowrap; cursor: pointer; }
+.barra__menu::before { content: ""; display: inline-block; width: 1.3rem; height: 0.42rem; margin-right: 0.55rem; border-block: 1.5px solid; vertical-align: 0.1rem; transition: height var(--rapido); }
+.barra__menu:hover::before { height: 0.8rem; }
+html:not(.con-js) :is(.barra__menu, .sonido) { display: none; }
+.boton--barra { gap: 0.28em; min-height: 2.75rem; padding: 0.4rem 1.2rem; }
 
-/* Fotos cortadas en tiras (motion/ribbons.ts). */
+/* El botón del sonido es una cuerda: quieta o vibrando. */
+.sonido { display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.sonido svg { width: 1.7rem; overflow: visible; }
+.sonido path { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.sonido path:last-child, .sonido--suena path:first-child { opacity: 0; }
+.sonido--suena path:last-child { opacity: 1; transform-origin: center; animation: vibrar 0.5s ease-in-out infinite alternate; }
+@keyframes vibrar { from { transform: scaleY(0.9); } to { transform: scaleY(-0.9); } }
+.enlace[data-sonido]::after { content: ": apagado"; }
+.enlace[data-sonido][aria-pressed="true"]::after { content: ": encendido"; }
+
+/* En qué capítulo va la página. */
+.indice {
+  position: fixed; z-index: var(--capa-barra); bottom: 1.1rem; left: var(--margen); padding: 0.3rem 0.7rem; margin-left: -0.7rem;
+  background: var(--fondo); opacity: 0; translate: 0 0.6rem; transition: opacity var(--rapido), translate var(--rapido), background-color 0.45s ease; pointer-events: none;
+}
+.indice span:last-child { margin-left: 0.9em; }
+.indice--visible { opacity: 1; translate: none; }
+
+/* Menú a pantalla completa. */
+.menu {
+  position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0.7rem var(--margen) 1.6rem; border: 0;
+  background: var(--azul); color: var(--blanco); overflow: hidden auto; overscroll-behavior: contain;
+}
+.menu[open] { display: grid; grid-template: auto 1fr auto / 1.5fr 1fr; gap: 1rem 4vw; }
+.menu::backdrop { background: none; }
+.menu__cabeza { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 2.75rem; }
+.menu__enlaces { align-self: center; }
+.menu__enlaces li { overflow: hidden; border-bottom: 1px solid var(--linea); }
+.menu__enlaces a {
+  --ancho: 78; --trazo: var(--blanco); display: block; padding: 0.08em 0 0.14em; font: 40 clamp(2.9rem, min(8vw, 12.6svh), 9.5rem)/1 var(--titulo); font-variation-settings: "wdth" var(--ancho);
+  letter-spacing: -0.02em; white-space: nowrap; text-decoration: none; color: var(--azul);
+  transition: font-variation-settings 0.5s cubic-bezier(0.2, 0.9, 0.2, 1), color var(--rapido);
+}
+.menu__enlaces a:is(:hover, :focus-visible) { --ancho: 112; color: var(--blanco); }
+.menu__enlaces a:focus-visible { outline-offset: -4px; }
+.menu__fotos { position: relative; align-self: center; height: min(68svh, 40vw); overflow: hidden; }
+.menu__fotos img { position: absolute; inset: 0; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); scale: 1.2; transition: clip-path 0s 0.6s, scale 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu__fotos .vista { z-index: 1; clip-path: inset(0); scale: 1; transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.menu__pie { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 2rem; font-size: 0.9rem; }
+
+/* Letras de contorno. El relleno va encima del trazo: así no se ven los cruces de la fuente variable. */
+.menu__enlaces a, .medida__cifra, .rodillo .masa--lista :is(.masa__linea, .masa__parte) { -webkit-text-stroke: 2.4px var(--trazo, var(--tinta)); paint-order: stroke fill; }
+
+/* Fotos en tiras: las dibuja la escena o, en un teléfono, motion/ribbons.ts. */
 .tiras { position: relative; overflow: hidden; }
+.tiras picture, .tiras picture img { display: block; width: 100%; height: 100%; }
 .tiras img { object-fit: cover; }
-.tiras--espera picture img, .tiras--cortada picture img { opacity: 0; }
+.tiras--espera picture img, .tiras--cortada picture img, .con-escena .tiras--gl picture img { opacity: 0; }
 .tiras__capa { position: absolute; inset: 0; }
 .tira { position: absolute; inset-block: 0; width: calc(100% / 7 + 2px); overflow: hidden; }
 .tira img { --paso: calc(100% - 2px); position: absolute; top: 0; left: calc(var(--paso) * -1 * var(--tira)); width: calc(var(--paso) * 7); max-width: none; height: 100%; }
 .tiras--entera picture img { opacity: 1; }
 .tiras--entera .tiras__capa { visibility: hidden; }
 
-figcaption { margin-top: 0.7rem; font-size: 0.9rem; line-height: 1.4; }
+figcaption { position: relative; z-index: var(--capa-texto); margin-top: 0.8rem; }
 
-.yema {
-  position: fixed; z-index: 6; top: 0; left: 0; width: 1rem; height: 1rem; border-radius: 50%; background: var(--lleno); pointer-events: none;
-  transition: background-color 0.3s;
+.cursor {
+  position: fixed; z-index: 10; top: 0; left: 0; display: grid; place-items: center; width: 5.4rem; height: 5.4rem; pointer-events: none; color: var(--sobre-lleno);
 }
+.cursor::before { content: ""; position: absolute; inset: 0; border: 1.5px solid var(--lleno); border-radius: 50%; background: var(--lleno); scale: 0.13; transition: scale 0.35s cubic-bezier(0.2, 0.9, 0.2, 1), background-color var(--rapido), border-color var(--rapido), opacity var(--rapido); }
+.cursor span { position: relative; font-size: 0.9rem; font-weight: 500; opacity: 0; transition: opacity 0.15s; }
+.cursor[data-estado="dice"]::before { scale: 1; }
+.cursor[data-estado="dice"] span { opacity: 1; }
+.cursor[data-estado="anillo"]::before { scale: 0.62; background: transparent; }
+.cursor[data-estado="nada"]::before { scale: 0; }
+.menu .cursor { --lleno: var(--blanco); }
 
-.pie { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.5rem; padding: 55svh var(--margen) 2rem; }
-.pie__datos { position: relative; z-index: var(--capa-texto); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.pie { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.5rem; padding: 58svh var(--margen) 2rem; }
+.pie__datos { position: relative; z-index: var(--capa-texto); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--linea); }
 .pie h2 { margin-bottom: 0.7rem; font-size: 1.7rem; }
-.pie a:not(:hover) { text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-.pie__datos a { display: inline-block; padding: 0.15rem 0; }
+.pie__datos a { display: inline-block; padding: 0.15rem 0; background-position-y: calc(100% - 0.15rem); }
 .pie__nota { position: relative; z-index: var(--capa-texto); max-width: none; font-size: 0.85rem; }
 
+@media (hover: hover) and (pointer: fine) { .con-dedo { display: none; } }
+@media not all and (hover: hover) and (pointer: fine) { .con-raton { display: none; } }
+
+@media (max-width: 1100px) { .barra__hoy span:last-child { display: none; } }
 @media (max-width: 800px) {
-  .barra__sala { display: none; }
+  .barra { grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.5rem; padding-block: 0.5rem; }
+  .barra__hoy, .con-js .barra__carta { display: none; }
+  /* El sonido se enciende desde el menú o la chitarra; en la barra solo aparece para apagarlo. */
+  .barra .sonido:not(.sonido--suena), .boton--barra span { display: none; }
+  .barra .sonido { width: 2.75rem; justify-content: center; }
+  .barra .sonido span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .rodillo .masa--lista .masa__parte { -webkit-text-stroke-width: 1.7px; }
+  .con-js .masa__parte { --ancho: 100; display: block; font-variation-settings: "wdth" var(--ancho); }
+  .masa--lista .masa__parte { width: max-content; }
+  .barra__marca { width: min(6.6rem, 26vw); }
+  .barra__menu::before { margin-right: 0.45rem; }
+  .barra nav { gap: clamp(0.3rem, 2vw, 0.8rem); }
   .boton--barra { padding-inline: 1rem; }
+  .indice { bottom: 0.7rem; }
+  .menu[open] { grid-template: auto auto 1fr auto / 1fr; }
+  .menu__enlaces a { font-size: clamp(2.6rem, 13.4vw, 5rem); }
+  .menu__fotos { order: 0; align-self: stretch; height: auto; min-height: 16svh; }
   .pie { padding-top: 62svh; }
   .pie__datos { grid-template-columns: 1fr; gap: 1.6rem; }
 }
+@media (max-width: 380px) { .barra .barra__menu::before { display: none; } }

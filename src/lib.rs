@@ -1,4 +1,4 @@
-//! Bandolo: restaurante italiano que sirve por metros.
+//! La Casa del Mattarello: pasta de Abruzzo que se pide por metros.
 
 pub mod config;
 pub mod domain;

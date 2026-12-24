@@ -3,7 +3,7 @@
 use askama::Template;
 use axum::{
     extract::{Path, State},
-    http::{HeaderMap, StatusCode, Uri, header},
+    http::{HeaderMap, HeaderName, StatusCode, Uri, header},
     response::{Html, IntoResponse, Redirect, Response},
 };
 
@@ -12,7 +12,7 @@ use super::{
     error::{AppError, PageError, for_path},
     ics,
     security::is_same_site,
-    view::{self, ADDRESS, PHONE, ReservationView, Shell, filters},
+    view::{self, ADDRESS, Arrival, PHONE, ReservationView, Shell, filters},
 };
 use crate::{
     domain::{DISHES, Dish, Menu, Status, TABLES, calendar, room},
@@ -20,6 +20,10 @@ use crate::{
 };
 
 type Page = Result<Html<String>, PageError>;
+
+/// La carga solo va en la primera página: una caché no debe confundir las dos versiones.
+type PublicPage = Result<([(HeaderName, &'static str); 1], Html<String>), PageError>;
+const VARY: [(HeaderName, &str); 1] = [(header::VARY, "sec-fetch-site")];
 
 #[derive(Template)]
 #[template(path = "home.html")]
@@ -35,15 +39,16 @@ struct HomePage {
     phone: &'static str,
 }
 
-pub async fn home(State(state): State<AppState>) -> Page {
+pub async fn home(State(state): State<AppState>, arrival: Arrival) -> PublicPage {
     let page = HomePage {
         shell: Shell::new(
             &state,
             "inicio",
             "/",
-            "Bandolo, cocina italiana de un solo hilo",
-            "Restaurante italiano en Elice, Abruzzo. Se pide por metros: 3, 7 o 12. Cada metro es un plato.",
-        ),
+            "La Casa del Mattarello, pasta de Abruzzo extendida a mano",
+            "Restaurante de pasta en Elice, Abruzzo. La masa se abre con rodillo y se pide por metros: 3, 7 o 12.",
+        )
+        .arriving(arrival),
         dishes: &DISHES,
         menus: Menu::ALL,
         tables: TABLES.len(),
@@ -53,7 +58,7 @@ pub async fn home(State(state): State<AppState>) -> Page {
         address: ADDRESS,
         phone: PHONE,
     };
-    Ok(Html(page.render()?))
+    Ok((VARY, Html(page.render()?)))
 }
 
 #[derive(Template)]
@@ -66,21 +71,22 @@ struct MenuPage {
     phone: &'static str,
 }
 
-pub async fn menu(State(state): State<AppState>) -> Page {
+pub async fn menu(State(state): State<AppState>, arrival: Arrival) -> PublicPage {
     let page = MenuPage {
         shell: Shell::new(
             &state,
             "carta",
             "/carta",
-            "La carta, por metros | Bandolo",
-            "Los doce platos de Bandolo, sus vinos, alérgenos y precios.",
-        ),
+            "La carta, por metros | La Casa del Mattarello",
+            "Los doce platos de la casa, con sus vinos, alérgenos y precios.",
+        )
+        .arriving(arrival),
         dishes: &DISHES,
         menus: Menu::ALL,
         address: ADDRESS,
         phone: PHONE,
     };
-    Ok(Html(page.render()?))
+    Ok((VARY, Html(page.render()?)))
 }
 
 #[derive(Template)]
@@ -91,9 +97,11 @@ struct PrivacyPage {
     phone: &'static str,
 }
 
-pub async fn privacy(State(state): State<AppState>) -> Page {
-    let shell = Shell::new(&state, "texto", "/privacidad", "Privacidad | Bandolo", "Qué datos guarda Bandolo.");
-    Ok(Html(PrivacyPage { shell, address: ADDRESS, phone: PHONE }.render()?))
+pub async fn privacy(State(state): State<AppState>, arrival: Arrival) -> PublicPage {
+    let shell =
+        Shell::new(&state, "texto", "/privacidad", "Privacidad | La Casa del Mattarello", "Qué datos guardamos.")
+            .arriving(arrival);
+    Ok((VARY, Html(PrivacyPage { shell, address: ADDRESS, phone: PHONE }.render()?)))
 }
 
 #[derive(Template)]
@@ -117,9 +125,9 @@ fn can_cancel(reservation: &Reservation) -> bool {
 
 pub async fn reservation(State(state): State<AppState>, Path(code): Path<String>) -> Page {
     let saved = state.store.reservation(&code).await?;
-    let title = if saved.status == Status::Cancelada { "Reserva cancelada | Bandolo" } else { "Tu reserva | Bandolo" };
+    let title = if saved.status == Status::Cancelada { "Reserva cancelada" } else { "Tu reserva" };
     let page = ReservationPage {
-        shell: Shell::new(&state, "reserva", "/", title, "Tu mesa en Bandolo.").private(),
+        shell: Shell::new(&state, "reserva", "/", &format!("{title} | La Casa del Mattarello"), "Tu mesa.").private(),
         can_cancel: can_cancel(&saved),
         reservation: saved.into(),
         address: ADDRESS,
@@ -134,7 +142,7 @@ pub async fn calendar_file(State(state): State<AppState>, Path(code): Path<Strin
     let file = ics::event(&saved, &url).ok_or_else(|| AppError::Internal(anyhow::anyhow!("fecha sin hora local")))?;
     let headers = [
         (header::CONTENT_TYPE, "text/calendar; charset=utf-8"),
-        (header::CONTENT_DISPOSITION, "attachment; filename=\"bandolo.ics\""),
+        (header::CONTENT_DISPOSITION, "attachment; filename=\"mattarello.ics\""),
     ];
     Ok((headers, file).into_response())
 }
