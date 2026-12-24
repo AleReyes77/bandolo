@@ -1,10 +1,10 @@
 # La Casa del Mattarello
 
-Sitio de un restaurante italiano ficticio donde la pasta se extiende a mano y se pide por metros. Tiene un recorrido en 3D, carta, reservas reales con control de mesas, lista de espera y un panel para el personal.
+Sitio de un restaurante italiano ficticio donde la pasta se extiende a mano y se pide por metros. Se entra bajando por la página y se puede mirar en 360° dentro de cada sala. Tiene carta, reservas reales con control de mesas, lista de espera y un panel para el personal.
 
 **Rust** (Axum, SQLite, Askama) · **TypeScript** (Three.js, GSAP, Lenis)
 
-![La palabra mattarello escrita con un hilo de pasta sobre un rodillo de madera](static/img/compartir.webp)
+![La palabra mattarello escrita con un hilo de pasta sobre la puerta del restaurante, de noche](static/img/compartir.webp)
 
 ## Abrirlo
 
@@ -29,13 +29,13 @@ El panel del restaurante está en `/admin`. En desarrollo, la terminal muestra u
 | `src/store/` | Consultas a SQLite |
 | `src/http/` | Rutas, API, panel, seguridad y límites |
 | `templates/` | HTML de cada página |
-| `web/src/scene/` | La escena 3D: hilo, rodillo, harina, fotos y sombreadores |
-| `web/src/motion/` | Animaciones de títulos, fotos, cuerdas, textos y cursor |
+| `web/src/scene/` | La escena 3D: recorrido de 360°, hilo, rodillo, harina, fotos y sombreadores |
+| `web/src/motion/` | Entrada al restaurante y animaciones de títulos, fotos, cuerdas, textos y cursor |
 | `web/src/ui/` | Menú, telón, cambio de página sin recargar, reloj e índice |
 | `web/src/booking/` | Formulario de reserva |
 | `web/css/` | Estilos |
 | `static/` | Fotos en AVIF y WebP, video, música y tipografías |
-| `scripts/media/` | De los originales a las fotos, el corto y la música |
+| `scripts/media/` | De los originales a las fotos, las salas de 360°, el corto y la música |
 | `tests/` | Pruebas de extremo a extremo |
 
 Para cambiar platos o precios: `src/domain/menu.rs`. Mesas: `src/domain/room.rs`. Horarios y festivos: `src/domain/calendar.rs`. Los textos están en `templates/`.

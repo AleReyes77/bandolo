@@ -14,8 +14,8 @@ export function smoothScroll() {
   gsap.ticker.lagSmoothing(0);
 }
 
-export function scrollTo(target: number | HTMLElement, immediate = false) {
-  if (lenis) lenis.scrollTo(target, { immediate, force: true, ...(immediate ? {} : { duration: 1.3 }) });
+export function scrollTo(target: number | HTMLElement, immediate = false, duration = 1.3) {
+  if (lenis) lenis.scrollTo(target, { immediate, force: true, ...(immediate ? {} : { duration }) });
   else if (typeof target === "number") window.scrollTo({ top: target, behavior: "instant" });
   else target.scrollIntoView({ behavior: "instant" });
 }

@@ -30,6 +30,16 @@ De [Unsplash](https://unsplash.com/license), con licencia de uso libre. Se encua
 | `cava` | La cava | Andreas Conrad (FontRowSociety_net) | [0i_H-dSMIVI](https://unsplash.com/photos/0i_H-dSMIVI) |
 | `copa` | Copa de vino | danilo.alvesd | [61uIRmrnT4k](https://unsplash.com/photos/61uIRmrnT4k) |
 
+## Panorámicas de 360°
+
+De [Poly Haven](https://polyhaven.com/license), en dominio público (CC0). Las prepara `scripts/media/salas.mjs` a partir del JPG de 8K: la calle se vira al azul de la casa, los interiores pierden amarillo y se tapan los rótulos de otros locales.
+
+| Sala | Autores | Original |
+| --- | --- | --- |
+| La puerta | Greg Zaal | [Rostock Arches](https://polyhaven.com/a/rostock_arches) |
+| El salón | Dimitrios Savva y Jarod Guest | [Warm Reception Dinner](https://polyhaven.com/a/warm_reception_dinner) |
+| La lumbre | Greg Zaal y Jarod Guest | [Warm Restaurant Night](https://polyhaven.com/a/warm_restaurant_night) |
+
 ## Cortometraje «Doce metros»
 
 Montado con `scripts/media/pelicula.mjs` a partir de clips de [Mixkit](https://mixkit.co/license/), con licencia de uso libre: 21057, 42463, 16553, 42464, 42467, 14325, 14349, 48899, 43893, 2433 y 51655.

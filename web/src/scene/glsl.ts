@@ -324,3 +324,173 @@ export const photoFragment = /* glsl */ `
     color = vec4(c + wave * 0.07, 1.0);
   }
 `;
+
+/** Pasa una cara descargada a la sala: primero en miniatura, luego a tamaño real. */
+export const faceVertex = /* glsl */ `
+  uniform vec2 trozo;
+  out vec2 uvs;
+  void main() {
+    vec2 at = position.xy * 0.5 + 0.5;
+    uvs = vec2(trozo.x + at.x * trozo.y, at.y);
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+export const faceFragment = /* glsl */ `
+  uniform sampler2D cara;
+  uniform vec2 trozo;
+  in vec2 uvs;
+  out vec4 color;
+  void main() {
+    // Sin salirse a la cara de al lado, que va pegada en la miniatura.
+    float edge = 0.5 / float(textureSize(cara, 0).x);
+    color = vec4(texture(cara, vec2(clamp(uvs.x, trozo.x + edge, trozo.x + trozo.y - edge), uvs.y)).rgb, 1.0);
+  }
+`;
+
+/**
+ * El restaurante por dentro. De cada píxel sale una línea que busca la pared, el
+ * suelo o el techo contra el que choca y toma de ahí el color de la foto de 360°.
+ * Si pasa por la puerta, choca con una de sus hojas o sigue por la sala siguiente.
+ */
+export const walkFragment = /* glsl */ `
+  const int PLANES = 8;
+  struct Puerta { vec3 umbral; vec3 ancho; vec3 fuera; };
+  uniform samplerCube sala;
+  uniform samplerCube otra;
+  uniform vec4 muros[PLANES];
+  uniform vec4 otros[PLANES];
+  uniform mat3 mirada;
+  uniform vec3 ojo;
+  uniform vec2 lente;
+  uniform Puerta aqui;
+  uniform Puerta alli;
+  /** Media anchura, altura, dónde se juntan las hojas y cuánto han girado. */
+  uniform vec4 hueco;
+  uniform vec4 fuego;
+  uniform vec4 otroFuego;
+  /** Luz que sale a la calle al abrir. */
+  uniform float claridad;
+  uniform float velo;
+  uniform float borde;
+  uniform vec2 pantalla;
+  uniform float tiempo;
+  /** La puerta con más detalle, y hacia dónde mira ese trozo. */
+  uniform sampler2D cerca;
+  uniform mat3 ejes;
+  uniform vec2 alcance;
+  out vec4 color;
+  ${CUT}
+
+  /** Grano de película. */
+  float speck(vec2 p) {
+    vec3 q = fract(vec3(p.xyx) * 0.1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+  }
+
+  /** El color de esta sala en una dirección. */
+  vec3 look(vec3 p) {
+    vec3 c = texture(sala, p).rgb;
+    if (alcance.y <= 0.0) return c;
+    vec3 k = p * ejes;
+    vec2 uv = k.xy / max(k.z, 1e-4) / alcance.x;
+    float near = step(0.0, k.z) * smoothstep(1.0, 0.86, max(abs(uv.x), abs(uv.y))) * alcance.y;
+    return near > 0.0 ? mix(c, texture(cerca, vec2(uv.x, -uv.y) * 0.5 + 0.5).rgb, near) : c;
+  }
+
+  float reach(vec3 o, vec3 d, vec4 planes[PLANES]) {
+    float t = 1e4;
+    for (int i = 0; i < PLANES; i++) {
+      float c = dot(d, planes[i].xyz);
+      if (c > 1e-5) t = min(t, (planes[i].w - dot(o, planes[i].xyz)) / c);
+    }
+    return max(t, 0.0);
+  }
+
+  /** La leña mueve un poco la luz a su alrededor. */
+  vec3 glow(vec3 c, vec3 p, vec4 fire) {
+    float near = dot(normalize(p), fire.xyz);
+    float beat = sin(tiempo * 9.1) * 0.4 + sin(tiempo * 14.3 + 1.7) * 0.3 + sin(tiempo * 23.9 + 0.4) * 0.3;
+    float flame = smoothstep(0.984, 0.998, near) * (0.35 + 0.3 * beat);
+    float around = smoothstep(0.72, 1.0, near) * (0.06 + 0.05 * beat);
+    return c * (1.0 + (flame + around) * fire.w * vec3(1.0, 0.72, 0.45));
+  }
+
+  float cross2(vec2 a, vec2 b) { return a.x * b.y - a.y * b.x; }
+
+  /** Una hoja: distancia hasta ella, a cuánto de la bisagra se toca y cuánto cubre el píxel. */
+  vec3 leaf(vec3 o, vec3 d, float hinge, float side, float wide) {
+    vec2 e = vec2(cos(hueco.w) * side, sin(hueco.w));
+    vec2 to = vec2(hinge, 0.0) - o.xz;
+    float c = cross2(d.xz, e);
+    if (abs(c) < 1e-5) return vec3(1e4, 0.0, 0.0);
+    float t = cross2(to, e) / c;
+    float s = cross2(to, d.xz) / c;
+    float v = o.y + t * d.y;
+    if (t <= 0.0) return vec3(1e4, 0.0, 0.0);
+    float pixel = t * 2.0 * lente.y / pantalla.y;
+    float inside = min(min(s, wide - s) * max(abs(c), 0.12), min(v, hueco.y - v));
+    return vec3(t, clamp(s, 0.0, wide), clamp(inside / pixel + 0.5, 0.0, 1.0));
+  }
+
+  void main() {
+    if (gl_FragCoord.y < max(corte, borde)) discard;
+    vec2 at = gl_FragCoord.xy / pantalla;
+    vec2 ndc = at * 2.0 - 1.0;
+    vec3 d = normalize(mirada * vec3(ndc * lente, 1.0));
+    vec3 p = ojo + d * reach(ojo, d, muros);
+    vec3 c = glow(look(p), p, fuego);
+
+    if (hueco.x > 0.0) {
+      // La puerta, vista de frente: x a la derecha, y hacia arriba, z hacia fuera.
+      vec3 from = ojo - aqui.umbral;
+      vec3 o = vec3(dot(from, aqui.ancho), from.y, dot(from, aqui.fuera));
+      vec3 r = vec3(dot(d, aqui.ancho), d.y, dot(d, aqui.fuera));
+
+      if (claridad > 0.0) {
+        vec3 f = p - aqui.umbral;
+        float away = -dot(f, aqui.fuera);
+        float wide = hueco.x * 0.8 + away * 0.42;
+        float beam = smoothstep(wide + 0.5, wide - 0.2, abs(dot(f, aqui.ancho))) * exp(-away * 0.42) * smoothstep(1.3, 0.2, f.y);
+        c = mix(c, (dot(c, vec3(0.3, 0.5, 0.2)) + 0.015) * vec3(2.3, 1.45, 0.66), beam * claridad * 0.85);
+      }
+
+      float t = r.z > 1e-5 ? -o.z / r.z : -1.0;
+      if (t > 0.0) {
+        vec2 h = o.xy + r.xy * t;
+        vec2 inside = vec2(hueco.x - abs(h.x), min(h.y, hueco.y - h.y));
+        float rim = min(inside.x, inside.y);
+        float pixel = t * 2.0 * lente.y / pantalla.y / max(r.z, 0.2);
+        float cover = clamp(rim / pixel + 0.5, 0.0, 1.0);
+        if (cover > 0.0) {
+          float seam = hueco.x * 2.0 * hueco.z;
+          vec3 left = leaf(o, r, -hueco.x, 1.0, seam);
+          vec3 right = leaf(o, r, hueco.x, -1.0, hueco.x * 2.0 - seam);
+          bool first = left.z > 0.0 && (right.z <= 0.0 || left.x < right.x);
+          vec3 hit = first ? left : right;
+
+          // Desde fuera, la sala siguiente se acerca más despacio: así no se deforma.
+          vec3 eye = alli.umbral + alli.ancho * o.x + vec3(0.0, o.y, 0.0) + alli.fuera * o.z * 0.35;
+          vec3 dir = vec3(0.0, r.y, 0.0) + alli.ancho * r.x + alli.fuera * r.z;
+          vec3 q = eye + dir * reach(eye, dir, otros);
+          // El grueso del muro da sombra junto al marco.
+          vec3 beyond = glow(texture(otra, q).rgb, q, otroFuego) * mix(0.35, 1.0, smoothstep(0.0, 0.2, rim));
+
+          if (hit.z > 0.0) {
+            // Cada punto de la hoja lleva el color que tenía con la puerta cerrada.
+            float across = first ? hit.y - hueco.x : hueco.x - hit.y;
+            vec3 closed = aqui.umbral + aqui.ancho * across + vec3(0.0, clamp(o.y + hit.x * r.y, 0.0, hueco.y), 0.0);
+            beyond = mix(beyond, look(closed) * mix(1.0, 0.55, sin(hueco.w)), hit.z);
+          }
+          c = mix(c, beyond, cover);
+        }
+      }
+    }
+
+    // Un velo azul noche donde van las letras.
+    float dark = max(smoothstep(0.32, 0.0, at.y) * 0.74, smoothstep(0.76, 1.0, at.y) * 0.6);
+    c = mix(c, vec3(0.051, 0.067, 0.188), clamp(dark + velo, 0.0, 1.0));
+    color = vec4(c + (speck(gl_FragCoord.xy + floor(fract(tiempo) * 24.0) * 37.0) - 0.5) * 0.034, 1.0);
+  }
+`;

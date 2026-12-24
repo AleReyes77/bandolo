@@ -2,17 +2,40 @@
 {% import "partials/foto.html" as f %}
 {% block tone %}azul{% endblock %}
 {% block content %}
-<section class="portada lamina" data-tono="azul" data-hilo="palabra">
-  <h1 class="portada__nombre">
-    <span class="portada__casa">La Casa <span>del</span></span>
-    <span class="portada__firma"><span class="oculto">Mattarello</span>{% include "partials/firma.svg" %}</span>
-  </h1>
-  <p class="portada__lugar dato"><span>Elice, Abruzzo</span> <span>42°31′ N, 13°58′ E</span></p>
-  <p class="portada__frase">Pasta extendida a mano,<br>un metro cada vez</p>
-  <div class="portada__lado">
-    <p>La masa se abre con rodillo a lo largo de la mesa. Se pide por metros, y cada metro es un plato.</p>
-    <a class="boton boton--lleno boton--flecha" href="#reservar" data-iman>Reservar mesa</a>
+<section class="portada lamina" data-tono="azul" data-hilo="palabra" data-entrada>
+  <div class="portada__fija">
+    <picture class="portada__foto">
+      <source type="image/avif" media="(orientation: portrait)" srcset="/static/img/salas/puerta-alta-900.avif">
+      <source type="image/webp" media="(orientation: portrait)" srcset="/static/img/salas/puerta-alta-900.webp">
+      <source type="image/avif" srcset="/static/img/salas/puerta-ancha-1000.avif 1000w, /static/img/salas/puerta-ancha-1800.avif 1800w" sizes="100vw">
+      <img src="/static/img/salas/puerta-ancha-1800.webp" srcset="/static/img/salas/puerta-ancha-1000.webp 1000w, /static/img/salas/puerta-ancha-1800.webp 1800w" sizes="100vw" width="1800" height="1125" alt="La puerta del restaurante de noche, con luz cálida tras los cristales y una escalinata delante" fetchpriority="high" draggable="false">
+    </picture>
+    <div class="portada__textos">
+      <h1 class="portada__nombre">
+        <span class="portada__casa">La Casa <span>del</span></span>
+        <span class="portada__firma"><span class="oculto">Mattarello</span>{% include "partials/firma.svg" %}</span>
+      </h1>
+      <p class="portada__lugar dato"><span>Elice, Abruzzo</span> <span>42°31′ N, 13°58′ E</span></p>
+      <p class="portada__frase">Pasta extendida a mano,<br>un metro cada vez</p>
+      <div class="portada__lado">
+        <p>La masa se abre con rodillo a lo largo de la mesa. Se pide por metros, y cada metro es un plato.</p>
+        <a class="boton boton--lleno boton--flecha" href="#reservar" data-iman>Reservar mesa</a>
+      </div>
+    </div>
+    <div class="paseo">
+      <div class="paseo__mirar">
+        <p>Arrastra para mirar alrededor</p>
+        <button class="boton boton--claro" type="button" aria-pressed="false" data-vuelta data-iman>Dar la vuelta</button>
+      </div>
+      <div class="paseo__riel"></div>
+      <ol class="paseo__salas">
+        <li><button type="button" data-parada>La puerta</button></li>
+        <li><button type="button" data-parada>El salón</button></li>
+        <li><button type="button" data-parada>La lumbre</button></li>
+      </ol>
+    </div>
   </div>
+  <span class="portada__paso" data-hilo="paso" aria-hidden="true"></span>
 </section>
 
 <section class="rodillo lamina" id="rodillo" data-tono="harina" data-hilo="margen" data-rueda data-capitulo="01|El rodillo">

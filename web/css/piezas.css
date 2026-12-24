@@ -47,7 +47,7 @@
 .barra::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--fondo); translate: 0 -101%; transition: translate var(--rapido), background-color 0.45s ease; }
 .barra > *, .barra nav > * { transition: opacity var(--rapido), translate var(--rapido), background-color var(--rapido), color var(--rapido), border-color var(--rapido), visibility var(--rapido); }
 .barra a, .barra button { pointer-events: auto; }
-.bajando .barra::before { translate: 0 0; }
+.bajando:not(.en-paseo) .barra::before { translate: 0 0; }
 .bajando .boton--barra:not(:hover) { background: var(--lleno); border-color: var(--lleno); color: var(--sobre-lleno); }
 .sin-barra .barra:not(:focus-within)::before { translate: 0 -101%; }
 [data-tono="azul"].sin-barra .boton--barra:not(:focus-visible),
@@ -64,8 +64,8 @@ html:not(.con-js) :is(.barra__menu, .sonido) { display: none; }
 .boton--barra { gap: 0.28em; min-height: 2.75rem; padding: 0.4rem 1.2rem; }
 
 /* El botón del sonido es una cuerda: quieta o vibrando. */
-.sonido { display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
-.sonido svg { width: 1.7rem; overflow: visible; }
+.sonido { flex: none; display: flex; align-items: center; gap: 0.55rem; min-height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+.sonido svg { flex: none; width: 1.7rem; overflow: visible; }
 .sonido path { fill: none; stroke: currentColor; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .sonido path:last-child, .sonido--suena path:first-child { opacity: 0; }
 .sonido--suena path:last-child { opacity: 1; transform-origin: center; animation: vibrar 0.5s ease-in-out infinite alternate; }

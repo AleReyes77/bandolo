@@ -19,7 +19,7 @@ export interface Shape {
 }
 
 export type ShapeName =
-  | "palabra" | "madeja" | "haz" | "linea" | "regla" | "nido" | "plato3" | "plato7" | "plato12" | "lazo" | "suelto" | "margen" | "ciao";
+  | "palabra" | "madeja" | "haz" | "linea" | "regla" | "paso" | "nido" | "plato3" | "plato7" | "plato12" | "lazo" | "suelto" | "margen" | "ciao";
 
 export interface ShapeSet {
   shapes: Record<ShapeName, Shape>;
@@ -133,6 +133,7 @@ export function buildShapes(aspect: number): ShapeSet {
       haz: pack(relax(spline(sheaf), 0.14), narrow ? 0.05 : 0.085),
       linea: pack(straight, narrow ? 0.05 : 0.07),
       regla: pack(straight, narrow ? 0.06 : 0.1),
+      paso: pack(straight, narrow ? 0.035 : 0.05),
       nido: { ...pack(nest(nestX, nestY, nestSize, 15), narrow ? 0.07 : 0.12), spin: { x: nestX, y: nestY, speed: 0.05 } },
       plato3: plate(5),
       plato7: plate(11),
