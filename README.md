@@ -1,10 +1,10 @@
-# Bandolo
+# La Casa del Mattarello
 
-Sitio de un restaurante italiano ficticio donde la pasta se pide por metros. Tiene portada en 3D, carta, reservas reales con control de mesas, lista de espera y un panel para el personal.
+Sitio de un restaurante italiano ficticio donde la pasta se extiende a mano y se pide por metros. Tiene un recorrido en 3D, carta, reservas reales con control de mesas, lista de espera y un panel para el personal.
 
 **Rust** (Axum, SQLite, Askama) · **TypeScript** (Three.js, GSAP, Lenis)
 
-![La palabra bandolo escrita con un solo hilo de pasta](static/img/compartir.webp)
+![La palabra mattarello escrita con un hilo de pasta sobre un rodillo de madera](static/img/compartir.webp)
 
 ## Abrirlo
 
@@ -29,11 +29,13 @@ El panel del restaurante está en `/admin`. En desarrollo, la terminal muestra u
 | `src/store/` | Consultas a SQLite |
 | `src/http/` | Rutas, API, panel, seguridad y límites |
 | `templates/` | HTML de cada página |
-| `web/src/scene/` | El hilo en 3D: figuras, física y sombreadores |
-| `web/src/motion/` | Animaciones de fotos, títulos, textos y cursor |
+| `web/src/scene/` | La escena 3D: hilo, rodillo, harina, fotos y sombreadores |
+| `web/src/motion/` | Animaciones de títulos, fotos, cuerdas, textos y cursor |
+| `web/src/ui/` | Menú, telón, cambio de página sin recargar, reloj e índice |
 | `web/src/booking/` | Formulario de reserva |
 | `web/css/` | Estilos |
-| `static/` | Fotos en AVIF y WebP, video y tipografías |
+| `static/` | Fotos en AVIF y WebP, video, música y tipografías |
+| `scripts/media/` | De los originales a las fotos, el corto y la música |
 | `tests/` | Pruebas de extremo a extremo |
 
 Para cambiar platos o precios: `src/domain/menu.rs`. Mesas: `src/domain/room.rs`. Horarios y festivos: `src/domain/calendar.rs`. Los textos están en `templates/`.
@@ -61,8 +63,8 @@ npm run release   # deja el ejecutable en target/release
 El servidor necesita el ejecutable, `dist/` y `static/`. Con Docker, la imagen ya trae todo:
 
 ```sh
-docker build -t bandolo .
-docker run -p 8080:8080 -v bandolo:/app/data -e BASE_URL=https://tu-dominio.com -e ADMIN_PASSWORD=... bandolo
+docker build -t mattarello .
+docker run -p 8080:8080 -v mattarello:/app/data -e BASE_URL=https://tu-dominio.com -e ADMIN_PASSWORD=... mattarello
 ```
 
 En los dos casos la configuración va en variables de entorno. Sin Docker, copia `.env.example` como `.env`. Hay que definir al menos:

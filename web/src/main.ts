@@ -1,16 +1,24 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import Lenis from "lenis";
 import { startBooking } from "./booking/form";
-import { all, calm, one, pageTop } from "./lib/dom";
+import { all, calm, one } from "./lib/dom";
+import { Page } from "./lib/page";
+import { sound } from "./lib/sound";
 import { stretchTitles } from "./motion/dough";
 import { openFilm } from "./motion/film";
 import { walkTheMetres } from "./motion/metres";
 import { followPointer, magnetize } from "./motion/pointer";
 import { revealTexts } from "./motion/reveal";
 import { cutPhotos } from "./motion/ribbons";
+import { measureRolls } from "./motion/rolling";
+import { stringUp } from "./motion/strings";
 import type { Choreography } from "./scene/choreography";
+import { countLoading, cover, lift } from "./ui/curtain";
+import { paintSoundButtons, startClock, startSoundButtons, watchSections } from "./ui/details";
+import { startMenu } from "./ui/menu";
+import { startRouter } from "./ui/router";
+import { resizeScroll, smoothScroll } from "./ui/scroll";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 // Un teléfono que esconde su barra no debe rehacer toda la página.
@@ -22,7 +30,7 @@ root.classList.add("con-js");
 /** Three.js llega aparte: el texto y el formulario no lo esperan. */
 async function openScene(): Promise<Choreography | null> {
   const canvas = one<HTMLCanvasElement>(".escena");
-  if (!canvas || !one("[data-hilo]")) return null;
+  if (!canvas) return null;
   try {
     const [{ Stage }, { Choreography }] = await Promise.all([import("./scene/stage"), import("./scene/choreography")]);
     const stage = new Stage(canvas);
@@ -40,43 +48,16 @@ async function openScene(): Promise<Choreography | null> {
     ScrollTrigger.addEventListener("refresh", () => choreography.measure());
     canvas.addEventListener("webglcontextlost", () => root.classList.remove("con-escena"));
     canvas.addEventListener("webglcontextrestored", () => root.classList.add("con-escena"));
+    gsap.ticker.add((_, delta) => {
+      choreography.frame(window.scrollY, delta / 1000);
+      sound.roll(choreography.rolling);
+    });
     return choreography;
   } catch (error) {
     // Sin WebGL queda la firma dibujada en SVG y todo lo demás funciona igual.
     console.warn("La escena 3D no está disponible:", error);
     return null;
   }
-}
-
-/** El fondo toma el color de la sección que pasa por la mitad de la pantalla. */
-function watchTones() {
-  let marks: { top: number; tone: string }[] = [];
-  const measure = () => (marks = all("main [data-tono], .pie[data-tono]").map((it) => ({ top: pageTop(it), tone: it.dataset.tono ?? "" })));
-  let turn = window.scrollY;
-  const paint = () => {
-    const middle = window.scrollY + window.innerHeight * 0.55;
-    const tone = marks.findLast(({ top }) => top <= middle)?.tone;
-    if (tone && document.body.dataset.tono !== tone) document.body.dataset.tono = tone;
-    const away = window.scrollY > window.innerHeight * 0.6;
-    document.body.classList.toggle("bajando", away);
-    // Unos píxeles de margen para que un temblor del dedo no la mueva.
-    if (Math.abs(window.scrollY - turn) > 6) {
-      document.body.classList.toggle("sin-barra", away && window.scrollY > turn);
-      turn = window.scrollY;
-    }
-  };
-  measure();
-  paint();
-  ScrollTrigger.addEventListener("refresh", measure);
-  gsap.ticker.add(paint);
-}
-
-function smoothScroll() {
-  if (calm) return;
-  const lenis = new Lenis({ lerp: 0.12, anchors: true, prevent: (node) => node.closest("dialog, [data-dias]") !== null });
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
 }
 
 /** Si el contenido crece, como el formulario al elegir hora, se vuelve a medir dónde empieza cada sección. */
@@ -91,29 +72,77 @@ function watchHeight() {
   }).observe(document.body);
 }
 
-async function start() {
-  await document.fonts.ready;
-  const choreography = await openScene();
-  smoothScroll();
-  walkTheMetres(choreography);
-  openFilm(choreography);
-  stretchTitles();
-  cutPhotos();
-  revealTexts();
-  magnetize();
-  followPointer();
-  startBooking(choreography);
-  ScrollTrigger.refresh();
-  watchTones();
-  watchHeight();
-  choreography?.draw(window.scrollY > 200 ? 0.6 : 2.4);
-
-  for (const form of all<HTMLFormElement>("[data-confirmar]")) {
+/** Pone en marcha una página. Todo lo que arranca aquí termina con ella. */
+function open(main: HTMLElement, scene: Choreography | null): Page {
+  const page = new Page(main);
+  scene?.photos.clear();
+  scene?.reset();
+  page.run(() => {
+    walkTheMetres(page, scene);
+    openFilm(page, scene);
+    stretchTitles(page);
+    cutPhotos(page, scene);
+    revealTexts(page);
+    startBooking(page, scene);
+  });
+  magnetize(page);
+  paintSoundButtons();
+  for (const form of all<HTMLFormElement>("[data-confirmar]", main)) {
     form.addEventListener("submit", (event) => {
       if (!window.confirm("¿Cancelar la reserva? La mesa quedará libre para otra persona.")) event.preventDefault();
     });
   }
-  if (choreography) gsap.ticker.add((_, delta) => choreography.frame(window.scrollY, delta / 1000));
+  resizeScroll();
+  measureRolls();
+  ScrollTrigger.refresh();
+  return page;
+}
+
+async function start() {
+  const loading = countLoading();
+  ScrollTrigger.addEventListener("refresh", measureRolls);
+  measureRolls();
+  smoothScroll();
+  startClock();
+  startSoundButtons();
+  startMenu();
+  const strings = one<HTMLCanvasElement>(".cuerdas");
+  if (strings) stringUp(strings);
+
+  void loading.add(12);
+  const [scene] = await Promise.all([
+    openScene().finally(() => void loading.add(48)),
+    document.fonts.ready.then(() => void loading.add(30)),
+  ]);
+
+  let page = open(one("main")!, scene);
+  watchSections();
+  watchHeight();
+  followPointer();
+  magnetize(null, one(".barra")!);
+  startRouter({
+    async leave(quiet) {
+      if (quiet) await gsap.to("main", { opacity: 0, duration: calm ? 0 : 0.3 });
+      else await cover(scene);
+    },
+    enter(main) {
+      page.close();
+      page = open(main, scene);
+    },
+    async arrive(quiet) {
+      if (quiet) gsap.from("main", { opacity: 0, duration: calm ? 0 : 0.5, clearProps: "opacity" });
+      else await lift(scene);
+    },
+  });
+
+  const top = window.scrollY < 200;
+  if (one(".telon--carga")) {
+    await loading.add(100);
+    scene?.draw(top ? 2.6 : 0.6, top ? 0.35 : 0);
+    await lift(scene, 1.25);
+  } else {
+    scene?.draw(top ? 2.4 : 0.6);
+  }
 }
 
 void start();

@@ -1,53 +1,62 @@
 {% extends "base.html" %}
 {% import "partials/foto.html" as f %}
-{% block tone %}vino{% endblock %}
+{% block tone %}azul{% endblock %}
 {% block content %}
-<section class="portada" data-tono="vino" data-hilo="palabra">
-  <h1 class="portada__firma"><span class="oculto">Bandolo</span>{% include "partials/firma.svg" %}</h1>
-  <p class="portada__frase">Cocina italiana<br>de un solo hilo</p>
+<section class="portada lamina" data-tono="azul" data-hilo="palabra">
+  <h1 class="portada__nombre">
+    <span class="portada__casa">La Casa <span>del</span></span>
+    <span class="portada__firma"><span class="oculto">Mattarello</span>{% include "partials/firma.svg" %}</span>
+  </h1>
+  <p class="portada__lugar dato"><span>Elice, Abruzzo</span> <span>42°31′ N, 13°58′ E</span></p>
+  <p class="portada__frase">Pasta extendida a mano,<br>un metro cada vez</p>
   <div class="portada__lado">
-    <p>Se pide por metros. Cada metro es un plato, y el hilo no se corta.</p>
-    <a class="boton boton--lleno" href="#reservar" data-iman>Reservar mesa</a>
+    <p>La masa se abre con rodillo a lo largo de la mesa. Se pide por metros, y cada metro es un plato.</p>
+    <a class="boton boton--lleno boton--flecha" href="#reservar" data-iman>Reservar mesa</a>
   </div>
-  <a class="portada__punta" href="#bandolo">Tira de la punta</a>
 </section>
 
-<section class="definicion" id="bandolo" data-tono="vino" data-hilo="marco">
-  <div class="definicion__fija">
-    <h2 class="masa" data-masa="paso">
-      <span class="masa__linea">Bandolo es la punta</span>
-      <span class="masa__linea">de la madeja: el cabo</span>
-      <span class="masa__linea">que hay que encontrar</span>
-      <span class="masa__linea">para empezar</span>
+<section class="rodillo lamina" id="rodillo" data-tono="harina" data-hilo="margen" data-rueda data-capitulo="01|El rodillo">
+  <div class="rodillo__fija">
+    <h2 class="masa" data-masa="rodillo">
+      <span class="masa__linea"><span class="masa__parte">Mattarello es</span> <span class="masa__parte">el rodillo</span></span>
+      <span class="masa__linea"><span class="masa__parte">de madera</span> <span class="masa__parte">que abre</span></span>
+      <span class="masa__linea"><span class="masa__parte">la masa poco</span> <span class="masa__parte">a poco,</span></span>
+      <span class="masa__linea"><span class="masa__parte">sin que</span> <span class="masa__parte">se rompa</span></span>
     </h2>
+    <dl class="tecnica dato">
+      <div><dt>Madera</dt><dd>Haya maciza</dd></div>
+      <div><dt>Largo</dt><dd>90 cm</dd></div>
+      <div><dt>Peso</dt><dd>1,4 kg</dd></div>
+      <div><dt>Deja la masa en</dt><dd>2 mm</dd></div>
+    </dl>
   </div>
 </section>
 
-<section class="origen" data-tono="rosa" data-hilo="madeja">
-  <div class="origen__texto">
-    <h2 class="titulo" data-aparece>En Elice la pasta se estira hasta que da vueltas</h2>
-    <p data-aparece>En los molinos del río Fino se hace desde hace siglos la <i lang="it">mugnaia</i>: una pasta gruesa, irregular y larguísima que se tira a mano.</p>
-    <p data-aparece>Nosotros llevamos esa idea hasta el final. En Bandolo, cada ración es un solo hilo.</p>
+<section class="amasado" id="masa" data-tono="harina" data-hilo="madeja" data-capitulo="02|La masa">
+  <figure class="amasado__alta tiras" data-tiras>{% call f::foto("huevos", "Unas manos sostienen una bola de masa junto a un rodillo y tres huevos", 560, 1120, 1120, 1400, "(max-width: 800px) 78vw, 38vw", false) %}</figure>
+  <div class="amasado__texto">
+    <h2 class="titulo" data-aparece>Harina, huevos y mucho brazo</h2>
+    <p data-aparece>Cada mañana hacemos un volcán de harina, rompemos los huevos en el centro y amasamos hasta que la bola queda lisa.</p>
+    <p data-aparece>Después descansa una hora bajo un paño. Entonces entra el rodillo.</p>
   </div>
-  <figure class="origen__manos tiras" data-tiras>{% call f::foto("manos", "Una mano levanta pasta fresca recién cortada", 480, 960, 960, 1440, "(max-width: 800px) 70vw, 34vw", false) %}</figure>
-  <figure class="origen__yemas" data-aparece>
-    <div class="tiras" data-tiras>{% call f::foto("yemas", "Un volcán de harina con yemas de huevo en el centro", 480, 960, 960, 1200, "(max-width: 800px) 60vw, 26vw", false) %}</div>
-    <figcaption>Harina, yemas y sal. No hay más.</figcaption>
+  <figure class="amasado__franja">
+    <div class="tiras" data-tiras>{% call f::foto("amasar", "Dos manos estiran la masa sobre una mesa enharinada, con fondo oscuro", 900, 1800, 1800, 686, "100vw", false) %}</div>
+    <figcaption class="dato">Seis de la mañana, primera masa</figcaption>
   </figure>
-  <figure class="origen__pueblo" data-aparece>
-    <div class="tiras" data-tiras>{% call f::foto("pueblo", "Un pueblo de Abruzzo con las montañas nevadas al fondo", 640, 1280, 1280, 853, "(max-width: 800px) 90vw, 46vw", false) %}</div>
-    <figcaption>Abruzzo, entre el Adriático y los Apeninos.</figcaption>
+  <figure class="amasado__rodillo">
+    <div class="tiras" data-tiras>{% call f::foto("mattarello", "Un rodillo de madera con harina junto a un frasco de cristal", 480, 960, 960, 1200, "(max-width: 800px) 56vw, 24vw", false) %}</div>
+    <figcaption class="dato">Harina, huevos y sal. No hay más</figcaption>
   </figure>
 </section>
 
-<section class="pelicula" data-tono="rosa" data-hilo="linea">
+<section class="pelicula" data-tono="noche" data-hilo="linea" data-capitulo="02|La masa">
   <div class="pelicula__fija">
     <div class="pelicula__rendija">
       <video class="pelicula__bucle" muted loop playsinline preload="none" poster="/static/img/doce-metros.webp" data-src="/static/video/doce-metros-bucle.mp4" aria-hidden="true" tabindex="-1"></video>
       <div class="pelicula__titulo">
         <h2>Doce metros</h2>
         <p>Un cortometraje de 30 segundos sobre lo que pasa en la cocina antes de que llegues.</p>
-        <button class="boton boton--claro" type="button" data-pelicula data-iman>Ver con sonido</button>
+        <button class="boton boton--claro boton--flecha" type="button" data-pelicula data-iman>Ver con sonido</button>
       </div>
     </div>
   </div>
@@ -57,7 +66,21 @@
   </dialog>
 </section>
 
-<section class="metros" id="metros" data-tono="verde" data-hilo="regla">
+<section class="chitarra" id="chitarra" data-tono="harina" data-hilo="haz" data-cuerdas data-cursor="Rasga" data-capitulo="03|La chitarra">
+  <h2 class="masa" data-masa="entra">
+    <span class="masa__linea"><span class="masa__parte">La chitarra</span> <span class="masa__parte">corta</span></span>
+    <span class="masa__linea"><span class="masa__parte">la pasta</span> <span class="masa__parte">con cuerdas</span></span>
+  </h2>
+  <div class="chitarra__texto">
+    <p class="chitarra__grande" data-aparece>Es un marco de madera con hilos de acero bien tensos. La lámina se apoya encima, el rodillo la empuja y cae cortada en hilos cuadrados.</p>
+    <p data-aparece>El nombre le viene de la forma: parece una guitarra y, si la rozas, suena.</p>
+    <p class="chitarra__toca"><span class="con-raton">Pasa el cursor por las cuerdas.</span><span class="con-dedo">Rasga las cuerdas con el dedo.</span> <button class="enlace" type="button" data-sonido aria-pressed="false">Sonido</button></p>
+  </div>
+  <figure class="chitarra__manos tiras" data-tiras>{% call f::foto("manos", "Una mano levanta pasta fresca recién cortada", 420, 840, 840, 1680, "(max-width: 800px) 46vw, 22vw", false) %}</figure>
+  <figure class="chitarra__cortar tiras" data-tiras>{% call f::foto("cortar", "Unas manos dejan caer pasta recién cortada sobre una mesa con harina", 480, 960, 960, 1200, "(max-width: 800px) 62vw, 26vw", false) %}</figure>
+</section>
+
+<section class="metros" id="metros" data-tono="noche" data-hilo="regla" data-capitulo="04|La carta">
   <div class="metros__fija">
     <div class="metros__cabeza">
       <h2 class="titulo">Aquí se pide por metros</h2>
@@ -76,40 +99,41 @@
     <ol class="recorrido">
       {% for dish in dishes %}
       <li class="plato" data-desde="{% for menu in menus.iter().rev() %}{% if dish.is_in(*menu) %}{{ menu.metres() }} {% endif %}{% endfor %}">
-        <div class="tiras plato__foto">{% call f::foto(dish.slug, dish.photo_alt, 420, 840, 840, 1050, "(max-width: 800px) 62vw, 24vw", false) %}</div>
-        <p class="plato__metro">Metro {{ dish.metre }}</p>
+        <div class="tiras plato__foto">{% call f::foto(dish.slug, dish.photo_alt, 420, 840, 840, 1050, "(max-width: 800px) 68vw, 24vw", false) %}</div>
+        <p class="plato__metro dato">Metro {{ dish.metre }}</p>
         <h3 lang="it">{{ dish.name }}</h3>
         <p class="plato__texto">{{ dish.description }}</p>
       </li>
       {% endfor %}
       <li class="recorrido__final">
-        <p>Se acabó el hilo.</p>
-        <a class="boton boton--lleno" href="#reservar" data-iman>Reservar mesa</a>
+        <p>Se acabó la masa.</p>
+        <a class="boton boton--lleno boton--flecha" href="#reservar" data-iman>Reservar mesa</a>
         <a class="enlace" href="/carta">Ver vinos y alérgenos</a>
       </li>
     </ol>
   </div>
 </section>
 
-<section class="sala" id="sala" data-tono="rosa" data-hilo="nido">
-  <h2 class="masa" data-masa="entra">
-    <span class="masa__linea">Doce mesas, una cava</span>
-    <span class="masa__linea">y nadie con prisa</span>
-  </h2>
-  <figure class="sala__roja tiras" data-tiras>{% call f::foto("sala-roja", "La sala roja: paredes granate, un farol y una mesa junto a la ventana", 640, 1200, 1200, 1600, "(max-width: 800px) 90vw, 40vw", false) %}</figure>
+<section class="sala" id="sala" data-tono="harina" data-hilo="nido" data-capitulo="05|La mesa">
+  <h2 class="sala__titulo">Doce mesas</h2>
   <div class="sala__texto">
-    <p class="sala__grande" data-aparece>{{ tables }} mesas para {{ seats }} personas. La tuya queda apartada lo que dure tu hilo: nadie te va a pedir la mesa.</p>
+    <p class="sala__grande" data-aparece>{{ tables }} mesas para {{ seats }} personas. La tuya queda apartada toda la comida: nadie te va a pedir la mesa.</p>
     <p data-aparece>Siéntate junto a la ventana, en la sala roja o dentro de la cava, entre botellas. Dinos dónde prefieres en la nota de la reserva.</p>
   </div>
-  <figure class="sala__cava tiras" data-tiras>{% call f::foto("cava", "La cava, con dos mesas redondas a la luz de las velas", 640, 1280, 1280, 853, "(max-width: 800px) 90vw, 52vw", false) %}</figure>
-  <figure class="sala__copa tiras" data-tiras>{% call f::foto("copa", "Una copa de vino tinto sobre fondo rojo", 480, 960, 960, 1440, "(max-width: 800px) 50vw, 24vw", false) %}</figure>
+  <figure class="sala__roja tiras" data-tiras>{% call f::foto("sala-roja", "La sala roja: paredes granate, un farol y una mesa junto a la ventana", 640, 1200, 1200, 1600, "(max-width: 800px) 78vw, 34vw", false) %}</figure>
+  <figure class="sala__cava tiras" data-tiras>{% call f::foto("cava", "La cava, con dos mesas redondas a la luz de las velas", 800, 1600, 1600, 800, "(max-width: 800px) 100vw, 58vw", false) %}</figure>
+  <figure class="sala__copa tiras" data-tiras>{% call f::foto("copa", "Una copa de vino tinto sobre fondo rojo", 420, 840, 840, 1680, "(max-width: 800px) 38vw, 16vw", false) %}</figure>
   <div class="sala__vinos">
     <h3 class="titulo" data-aparece>Los vinos también son de aquí</h3>
-    <p data-aparece>Montepulciano, Cerasuolo, Pecorino y Trebbiano, todos de Abruzzo. El maridaje sigue el hilo contigo desde {{ menus[0].pairing_cents() | euros }} por persona.</p>
+    <p data-aparece>Montepulciano, Cerasuolo, Pecorino y Trebbiano, todos de Abruzzo. El maridaje empieza en {{ menus[0].pairing_cents() | euros }} por persona.</p>
   </div>
+  <figure class="sala__pueblo">
+    <div class="tiras" data-tiras>{% call f::foto("pueblo", "Un pueblo de Abruzzo con una torre sobre la roca y montañas nevadas al fondo", 900, 1800, 1800, 686, "100vw", false) %}</div>
+    <figcaption class="dato"><span>Abruzzo, entre el Adriático y los Apeninos</span> <span>42°31′ N, 13°58′ E</span></figcaption>
+  </figure>
 </section>
 
-<section class="reservar" id="reservar" data-tono="yema" data-hilo="plato">
+<section class="reservar lamina" id="reservar" data-tono="azul" data-hilo="plato" data-borde>
   <form class="reserva" novalidate>
     <h2 class="reserva__frase">
       Somos <output data-dice="party">2</output>, queremos <output data-dice="menu">7 metros</output> <span data-dice-fecha hidden>el <output data-dice="date"></output></span> <span data-dice-hora hidden>a las <output data-dice="time"></output></span>
@@ -126,7 +150,7 @@
         </div>
       </fieldset>
       <fieldset class="grupo" data-campo="menu">
-        <legend>¿Cuánto hilo?</legend>
+        <legend>¿Cuántos metros?</legend>
         <div class="opciones">
           {% for menu in menus %}
           <label class="ficha"><input type="radio" name="menu" value="{{ menu.slug() }}"{% if menu.metres() == 7 %} checked{% endif %}><span><b>{{ menu.metres() }} metros</b> {{ menu.price_cents() | euros }}</span></label>

@@ -7,13 +7,13 @@ use axum::{
     body::Body,
     http::{Request, Response, StatusCode, header},
 };
-use bandolo::{
+use base64::{Engine, engine::general_purpose::STANDARD};
+use http_body_util::BodyExt;
+use mattarello::{
     config::{AppEnv, Config},
     http,
     store::Store,
 };
-use base64::{Engine, engine::general_purpose::STANDARD};
-use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
@@ -93,6 +93,19 @@ async fn open_day(app: &Router, party: u8, menu: &str) -> String {
 fn request(date: &str, party: u8, time: &str) -> Value {
     json!({ "party": party, "menu": "sette", "pairing": true, "date": date, "time": time,
             "name": "Ana Rossi", "email": "ana@ejemplo.com", "phone": "+39 085 000 0012", "notes": "Mesa junto a la <ventana>" })
+}
+
+#[tokio::test]
+async fn only_visitors_from_outside_see_the_loading_screen() {
+    let app = app().await;
+    let shows = async |site: &str| {
+        let request = Request::get("/").header("sec-fetch-site", site).body(Body::empty()).expect("solicitud");
+        let response = send(&app, request).await;
+        assert_eq!(response.headers()[header::VARY], "sec-fetch-site");
+        text(response).await.contains("class=\"carga\"")
+    };
+    assert!(shows("none").await && shows("cross-site").await);
+    assert!(!shows("same-origin").await);
 }
 
 #[tokio::test]
@@ -258,7 +271,7 @@ async fn unknown_addresses_answer_in_the_right_format() {
     let app = app().await;
     let page = get(&app, "/no-existe").await;
     assert_eq!(page.status(), StatusCode::NOT_FOUND);
-    assert!(text(page).await.contains("Aquí no hay hilo"));
+    assert!(text(page).await.contains("Esta página no está en la mesa"));
     assert_eq!(get(&app, "/reserva/ZZZZZZZZ").await.status(), StatusCode::NOT_FOUND);
     let api = get(&app, "/api/no-existe").await;
     assert!(body(api).await["error"]["message"].is_string());

@@ -56,7 +56,7 @@ impl Config {
             host,
             port,
             base_url,
-            database_url: var("DATABASE_URL").unwrap_or_else(|| "sqlite://data/bandolo.db".into()),
+            database_url: var("DATABASE_URL").unwrap_or_else(|| "sqlite://data/mattarello.db".into()),
             admin_password,
             admin_password_is_temporary,
             trust_proxy: var("TRUST_PROXY").is_some_and(|value| value == "true"),

@@ -1,10 +1,10 @@
 /**
  * Las figuras que forma el hilo. El alto de la pantalla mide 10 unidades y el
  * centro es (0, 0); el ancho depende de la ventana. El índice 0 es el principio
- * del hilo y el último, la punta: el bandolo.
+ * del hilo y el último, la punta.
  */
 import { lerp, relax, resample, spline, stack, type Point, type Vec3 } from "./curve";
-import { write } from "./script";
+import { FLOURISH, NAME, write } from "./script";
 
 export const POINTS = 1600;
 export const HALF_HEIGHT = 5;
@@ -14,14 +14,12 @@ export const NARROW = 0.85;
 export interface Shape {
   line: Float32Array;
   radius: number;
-  /** 0: pasta de yema. 1: pasta de tinta de calamar. */
-  ink: number;
   /** Centro y vueltas por segundo, si la figura gira. */
   spin?: { x: number; y: number; speed: number };
 }
 
 export type ShapeName =
-  | "palabra" | "marco" | "madeja" | "linea" | "regla" | "nido" | "plato3" | "plato7" | "plato12" | "lazo" | "suelto" | "margen" | "ciao";
+  | "palabra" | "madeja" | "haz" | "linea" | "regla" | "nido" | "plato3" | "plato7" | "plato12" | "lazo" | "suelto" | "margen" | "ciao";
 
 export interface ShapeSet {
   shapes: Record<ShapeName, Shape>;
@@ -31,11 +29,11 @@ export interface ShapeSet {
 
 const TAU = Math.PI * 2;
 
-function pack(line: Vec3[], radius: number, ink = 0): Shape {
+function pack(line: Vec3[], radius: number): Shape {
   const even = stack(resample(line, POINTS), radius, 1);
   const flat = new Float32Array(POINTS * 3);
   even.forEach((point, i) => flat.set(point, i * 3));
-  return { line: flat, radius, ink };
+  return { line: flat, radius };
 }
 
 /** Un nido de pasta visto desde arriba. */
@@ -78,18 +76,14 @@ export function buildShapes(aspect: number): ShapeSet {
   const w = HALF_HEIGHT * aspect;
   const narrow = aspect < NARROW;
 
-  // Portada: el nombre, de lado a lado.
-  // En ventanas muy anchas y bajas manda el alto, para no chocar con el menú.
-  const size = Math.min(1.57, (w * 2 * (narrow ? 0.86 : 0.82)) / 9.3);
-  const baseline = narrow ? 1.1 : 0.15;
-  const left = -w + (w * 2 - 9.3 * size) / 2;
-  const drop = (baseline + (narrow ? 2.1 : 3.6)) / size;
-  const word = write(
-    "bandolo",
-    [[-left / size - w / size - 1.4, 1.1], [-1.5, 0.42], [-0.95, 0.06]],
-    [[0.12, 0.86], [0.44, 0.58], [0.5, -0.1], [0.3, -drop * 0.45], [0.42, -drop * 0.8], [0.2, -drop]],
-  );
-  const placed = word.line.map(([x, y, z]): Vec3 => [x * size + left, y * size + baseline, z]);
+  // Portada: la firma, de lado a lado. En un teléfono se escribe de abajo arriba,
+  // que es donde hay sitio para verla grande.
+  const word = write(NAME, [[-2.6, 1.3], [-1.5, 0.5], [-0.9, 0.08]], FLOURISH);
+  const size = narrow ? Math.min((HALF_HEIGHT * 1.22) / word.width, w * 0.36) : Math.min(1.24, (w * 1.68) / word.width);
+  const placed = word.line.map(([x, y, z]): Vec3 => {
+    const [along, across] = [(x - word.width / 2) * size, y * size];
+    return narrow ? [w * 0.74 - across, along + 0.2, z] : [along, across - 0.85, z];
+  });
 
   // Despedida.
   const farewell = narrow ? (w * 2 * 0.8) / 4.9 : Math.min(1.75, (w * 1.1) / 4.9);
@@ -98,9 +92,15 @@ export function buildShapes(aspect: number): ShapeSet {
   const byeBase = narrow ? 1.7 : 0.75;
   const dot = bye.dots[0] ?? [0, 0];
 
-  const frame: Point[] = narrow
-    ? [[-w - 1, 3.9], [-w * 0.4, 4.35], [w * 0.4, 3.7], [w * 0.95, 4.1], [w * 0.75, 2.9], [w + 0.5, 2.2], [w + 0.9, 0], [w + 0.5, -2.4], [w * 0.7, -3.2], [w * 0.2, -3.5], [-w * 0.3, -3.1], [-w * 0.6, -4.1], [-w - 1, -3.6]]
-    : [[-w - 1, 3.4], [-w * 0.62, 4.35], [-w * 0.3, 3.75], [w * 0.05, 4.45], [w * 0.4, 3.8], [w * 0.72, 4.4], [w * 0.95, 3.6], [w * 0.8, 2.9], [w * 0.9, 1.2], [w * 1.02, -0.6], [w * 0.88, -2.6], [w * 0.94, -3.9], [w * 0.6, -4.3], [w * 0.3, -3.7], [0, -4.4], [-w * 0.34, -3.8], [-w * 0.6, -4.4], [-w - 1, -3.6]];
+  // La masa ya cortada: un solo hilo que baja y sube entre las cuerdas.
+  const strands = narrow ? 5 : 11;
+  const [sheafX, sheafStep] = narrow ? [w * 0.6, (w * 0.5) / strands] : [w * 0.36, (w * 0.62) / strands];
+  const sheaf: Point[] = Array.from({ length: strands }, (_, i) => {
+    const x = sheafX + i * sheafStep;
+    const foot = -4.1 + 0.55 * Math.sin(i * 1.9);
+    const run: Point[] = [[x, 6.2], [x + 0.04, 2], [x - 0.05, -1.4], [x + 0.06, foot]];
+    return i % 2 ? run.reverse() : run;
+  }).flat();
 
   const bow: Point[] = [
     [-1.9, -2.9], [-1.5, -1.7], [-0.6, -0.5], [0.15, 0.15], [1.4, 1.35], [2.7, 1.5], [3.0, 0.5], [2.1, -0.35], [0.7, -0.15], [-0.3, 0.1],
@@ -117,28 +117,28 @@ export function buildShapes(aspect: number): ShapeSet {
   const straight: Vec3[] = [[-w - 1.5, 0, 0], [w + 1.5, 0, 0]];
   const plate = (turns: number) => {
     const [x, y, reach] = narrow ? [w * 0.62, 3.55, 1.15] : [w * 0.62, 0.1, Math.min(2.9, w * 0.34)];
-    return { ...pack(nest(x, y, reach, turns), narrow ? 0.055 : 0.1, 1), spin: { x, y, speed: 0.035 } };
+    return { ...pack(nest(x, y, reach, turns), narrow ? 0.055 : 0.1), spin: { x, y, speed: 0.035 } };
   };
-  const [ringX, ringY] = narrow ? [w * 0.35, -1.2] : [w * 0.5, -0.1];
+  const [ringX, ringY] = narrow ? [w * 0.38, -2.5] : [w * 0.5, -0.1];
   const [nestX, nestY, nestSize] = narrow ? [w * 0.95, -4.7, 1.5] : [-w * 0.98, -4.5, 3.2];
 
   return {
     dot: { x: byeLeft + dot[0] * farewell, y: byeBase + dot[1] * farewell, size: farewell * 0.15 },
     shapes: {
       palabra: pack(placed, size * 0.07),
-      marco: pack(relax(spline(frame), 0.12), narrow ? 0.06 : 0.1),
       madeja: pack(
-        skein(ringX, ringY, narrow ? w * 0.95 : 3.5, narrow ? 2.7 : 4.1, 8, narrow ? [[-w * 0.68, -2.6], [-w - 0.8, -3.9]] : [[ringX - 3.7, -2.1], [ringX - 4.3, -4], [ringX - 5.6, -6]]),
+        skein(ringX, ringY, narrow ? w * 0.84 : 3.5, narrow ? 2 : 4.1, 8, narrow ? [[-w * 0.68, -3.6], [-w - 0.8, -4.8]] : [[ringX - 3.7, -2.1], [ringX - 4.3, -4], [ringX - 5.6, -6]]),
         narrow ? 0.05 : 0.08,
       ),
+      haz: pack(relax(spline(sheaf), 0.14), narrow ? 0.05 : 0.085),
       linea: pack(straight, narrow ? 0.05 : 0.07),
       regla: pack(straight, narrow ? 0.06 : 0.1),
       nido: { ...pack(nest(nestX, nestY, nestSize, 15), narrow ? 0.07 : 0.12), spin: { x: nestX, y: nestY, speed: 0.05 } },
       plato3: plate(5),
       plato7: plate(11),
       plato12: plate(19),
-      lazo: pack(relax(spline(bow.map(([x, y]) => [x * bowSize + bowX, y * bowSize + bowY] as const)), 0.1), narrow ? 0.075 : 0.14, 1),
-      suelto: pack(wave(narrow ? w * 0.8 : w * 0.42, narrow ? 0.4 : 1.6, -1.4), narrow ? 0.06 : 0.12, 1),
+      lazo: pack(relax(spline(bow.map(([x, y]) => [x * bowSize + bowX, y * bowSize + bowY] as const)), 0.1), narrow ? 0.075 : 0.14),
+      suelto: pack(wave(narrow ? w * 0.8 : w * 0.42, narrow ? 0.4 : 1.6, -1.4), narrow ? 0.06 : 0.12),
       margen: pack(wave(narrow ? w - 0.12 : w - 0.85, narrow ? 0.12 : 0.42), narrow ? 0.05 : 0.09),
       ciao: pack(bye.line.map(([x, y, z]): Vec3 => [x * farewell + byeLeft, y * farewell + byeBase, z]), farewell * 0.07),
     },

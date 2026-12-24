@@ -1,11 +1,12 @@
 /**
- * Relaciona el desplazamiento de la página con la figura del hilo: cada sección
- * con `data-hilo` pide la suya y el hilo pasa de una a otra mientras se baja.
+ * Relaciona el desplazamiento de la página con la escena: cada sección con
+ * `data-hilo` pide una figura del hilo, y el rodillo sigue los bordes.
  */
 import gsap from "gsap";
 import { all, calm, finePointer, pageTop } from "../lib/dom";
+import { pinHeight } from "../motion/rolling";
 import { clamp, lerp } from "./curve";
-import { POINTS, type Shape, type ShapeName } from "./shapes";
+import { HALF_HEIGHT, POINTS, type Shape, type ShapeName } from "./shapes";
 import { Stage } from "./stage";
 import type { Pose } from "./thread";
 
@@ -26,23 +27,48 @@ export interface Ruler {
 }
 
 export class Choreography {
-  metres = 7;
   /** Figura que se impone a la del desplazamiento, como el lazo al reservar. */
   forced: ShapeName | null = null;
   ruler: (() => Ruler) | null = null;
   /** Mientras algo tapa la escena por completo no hace falta dibujarla. */
   hidden = false;
+  /** Durante un cambio de página el rodillo lleva el telón. */
+  carrying: number | null = null;
+  /** Velocidad a la que rueda, de 0 a 1, para el sonido. */
+  rolling = 0;
 
   private stops: Stop[] = [];
   private readonly force = { mix: 0 };
   private readonly plate = { from: 7, to: 7, mix: 1 };
   private time = 0;
+  private scroll = window.scrollY;
+  private mouse: { x: number; y: number } | null = null;
 
   constructor(private readonly stage: Stage) {
     this.measure();
     if (finePointer && !calm) {
-      window.addEventListener("pointermove", (event) => (this.stage.thread.pointer = this.stage.toScene(event.clientX, event.clientY)), { passive: true });
-      document.documentElement.addEventListener("pointerleave", () => (this.stage.thread.pointer = null));
+      window.addEventListener("pointermove", (event) => this.touch(event), { passive: true });
+      document.documentElement.addEventListener("pointerleave", () => (this.mouse = this.stage.thread.pointer = this.stage.photos.pointer = null));
+    }
+  }
+
+  get photos() {
+    return this.stage.photos;
+  }
+
+  /** El cursor aparta el hilo, empuja el rodillo y levanta harina. */
+  private touch({ clientX, clientY }: PointerEvent) {
+    const { thread, pin, dust, photos } = this.stage;
+    const at = this.stage.toScene(clientX, clientY);
+    const before = this.mouse ?? at;
+    this.mouse = thread.pointer = at;
+    photos.pointer = { x: clientX, y: clientY };
+    const [dx, dy] = [at.x - before.x, at.y - before.y];
+    if (pin.touches(at.x, at.y)) {
+      pin.push(at.x, clamp(-dy * 0.9 + Math.abs(dx) * 0.12, -1.2, 1.2));
+      for (let i = 0; i < 3; i++) dust.puff(at.x, at.y, dx * 3, dy * 3 + 0.4, 1.6);
+    } else if (Math.hypot(dx, dy) > 0.12) {
+      dust.puff(at.x, at.y, dx * 2, dy * 2, 0.7);
     }
   }
 
@@ -54,10 +80,21 @@ export class Choreography {
     });
   }
 
+  /** Al llegar a otra página nada queda impuesto de la anterior. */
+  reset() {
+    this.forced = null;
+    this.force.mix = 0;
+    this.ruler = null;
+    this.hidden = false;
+    this.scroll = window.scrollY;
+    this.measure();
+  }
+
   /** El hilo se escribe solo, una vez, al llegar. */
-  draw(seconds: number) {
+  draw(seconds: number, delay = 0) {
     if (calm) return;
-    gsap.fromTo(this.stage.thread, { drawn: 0.02 }, { drawn: 1, duration: seconds, ease: "power2.inOut" });
+    this.stage.thread.drawn = 0.004;
+    gsap.to(this.stage.thread, { drawn: 1, duration: seconds, delay, ease: "power2.inOut" });
   }
 
   /** Cambia el tamaño del nido según los metros pedidos. */
@@ -73,7 +110,7 @@ export class Choreography {
   }
 
   frame(scroll: number, dt: number) {
-    if (this.hidden || !this.stops.length) return;
+    if ((this.hidden && this.carrying === null) || !this.stops.length) return;
     this.time += dt;
     const { index, mix } = this.locate(scroll);
     const next = this.stops[index]!;
@@ -89,9 +126,29 @@ export class Choreography {
     }
     if (this.forced) pose = { from: pose.to, to: this.shape(this.forced), mix: this.force.mix, rise: { from: rise.to, to: 0 } };
 
+    this.roll(scroll, dt);
     this.stage.dotScale = next.name === "ciao" ? clamp((mix - 0.8) * 5) : 0;
-    this.stage.shadow = lerp(0.52, 0.34, pose.from.ink + (pose.to.ink - pose.from.ink) * pose.mix);
     this.stage.frame(pose, this.time, dt, calm);
+  }
+
+  private roll(scroll: number, dt: number) {
+    const { pin, dust, photos } = this.stage;
+    const speed = this.stage.length(scroll - this.scroll) / Math.max(dt, 1 / 240);
+    this.scroll = scroll;
+    photos.push += (clamp(speed * 0.014, -0.55, 0.55) * (calm ? 0 : 1) - photos.push) * Math.min(1, dt * 9);
+
+    const height = this.carrying ?? pinHeight(scroll);
+    pin.y = height === null ? null : this.stage.toScene(0, height).y;
+    this.stage.curtain = this.carrying;
+    dust.strength = calm ? 0 : lerp(dust.strength, document.body.dataset.tono === "harina" ? 0 : 1, Math.min(1, dt * 4));
+    const pace = Math.abs(pin.rolled) / Math.max(dt, 1 / 240);
+    this.rolling = lerp(this.rolling, pin.y === null ? 0 : clamp(pace / 14), Math.min(1, dt * 10));
+    if (calm || pin.y === null || pace < 1.5) return;
+    // El rodillo levanta harina por delante, más cuanto más corre.
+    const side = Math.sign(pin.rolled);
+    for (let i = 0; i < Math.min(5, pace / 4); i++) {
+      dust.puff((Math.random() * 2 - 1) * pin.reach * 0.8, pin.y + side * pin.radius * 0.9, 0, side * pace * 0.12, 1.5);
+    }
   }
 
   private locate(scroll: number) {
@@ -119,13 +176,15 @@ export class Choreography {
     const line = this.stage.set.shapes.regla.line;
     const left = -halfWidth - 1.2;
     const end = Math.min(halfWidth + 1.2, tip.x);
+    // En una ventana más baja que alta la onda ocupa menos.
+    const sway = Math.min(1, halfWidth / HALF_HEIGHT);
     for (let i = 0; i < POINTS; i++) {
       const t = i / (POINTS - 1);
       const x = lerp(left, end, t);
       const along = x + walked;
       const curl = Math.max(0, 1 - (end - x) / 1.4);
       line[i * 3] = x - curl * curl * 0.5;
-      line[i * 3 + 1] = tip.y + Math.sin(along * 1.05) * 0.3 + Math.sin(along * 0.43 + 1) * 0.2 - curl * curl * 0.9;
+      line[i * 3 + 1] = tip.y + (Math.sin(along * 1.05) * 0.3 + Math.sin(along * 0.43 + 1) * 0.2) * sway - curl * curl * 0.9;
       line[i * 3 + 2] = 0.05;
     }
   }

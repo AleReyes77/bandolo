@@ -117,6 +117,18 @@ pub fn is_open(date: Date) -> bool {
     !services(date).is_empty()
 }
 
+/// Lo que se sirve ese día, para el encabezado: «Hoy, cena de 19:00 a 21:30».
+pub fn today_line(date: Date) -> String {
+    let hours = |service: &Service| {
+        let (first, last, _) = service.hours();
+        format!("{} de {first} a {last}", service.label().to_lowercase())
+    };
+    match services(date) {
+        [] => "Hoy cerramos".to_owned(),
+        open => format!("Hoy, {}", open.iter().map(hours).collect::<Vec<_>>().join(" y ")),
+    }
+}
+
 pub fn now() -> Zoned {
     // La zona viene incluida en el programa: solo faltaría si se compila sin ella.
     let zone = TimeZone::get(TIME_ZONE).unwrap_or(TimeZone::UTC);
@@ -188,6 +200,14 @@ mod tests {
         assert!(times(date(2027, 3, 1), Menu::Tre, &now).is_empty(), "los lunes se descansa");
         assert_eq!(times(date(2027, 3, 2), Menu::Tre, &now).first().map(String::as_str), Some("19:00"));
         assert_eq!(times(date(2027, 3, 6), Menu::Tre, &now).first().map(String::as_str), Some("12:30"));
+    }
+
+    #[test]
+    fn the_header_says_what_is_served_today() {
+        assert_eq!(today_line(date(2027, 3, 1)), "Hoy cerramos");
+        assert_eq!(today_line(date(2027, 3, 2)), "Hoy, cena de 19:00 a 21:30");
+        assert_eq!(today_line(date(2027, 3, 6)), "Hoy, comida de 12:30 a 14:00 y cena de 19:00 a 21:30");
+        assert_eq!(today_line(date(2027, 12, 25)), "Hoy cerramos", "en Navidad también");
     }
 
     #[test]

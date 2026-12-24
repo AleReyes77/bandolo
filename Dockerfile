@@ -19,13 +19,13 @@ COPY migrations migrations
 RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
 FROM debian:bookworm-slim
-RUN useradd --system --create-home --home-dir /app bandolo && mkdir /app/data && chown bandolo /app/data
+RUN useradd --system --create-home --home-dir /app mattarello && mkdir /app/data && chown mattarello /app/data
 WORKDIR /app
-COPY --from=server /app/target/release/bandolo /usr/local/bin/bandolo
+COPY --from=server /app/target/release/mattarello /usr/local/bin/mattarello
 COPY --from=web /app/dist dist
 COPY static static
-USER bandolo
-ENV APP_ENV=production PORT=8080 DATABASE_URL=sqlite:///app/data/bandolo.db
+USER mattarello
+ENV APP_ENV=production PORT=8080 DATABASE_URL=sqlite:///app/data/mattarello.db
 VOLUME /app/data
 EXPOSE 8080
-CMD ["bandolo"]
+CMD ["mattarello"]

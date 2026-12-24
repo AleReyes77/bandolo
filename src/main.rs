@@ -1,7 +1,7 @@
 use std::net::SocketAddr;
 
 use anyhow::Context;
-use bandolo::{
+use mattarello::{
     config::{AppEnv, Config},
     http,
     store::Store,
@@ -21,7 +21,7 @@ async fn main() -> anyhow::Result<()> {
         .await
         .with_context(|| format!("no se pudo usar el puerto {}: ¿ya hay otro servidor abierto?", config.port))?;
 
-    println!("\n  Bandolo está abierto en {}", config.base_url);
+    println!("\n  La Casa del Mattarello está abierta en {}", config.base_url);
     if config.admin_password_is_temporary {
         println!(
             "  Panel: {}/admin  (usuario: admin, clave de esta sesión: {})",
@@ -40,7 +40,8 @@ async fn main() -> anyhow::Result<()> {
 }
 
 fn init_tracing(env: AppEnv) {
-    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("bandolo=info,tower_http=info"));
+    let filter =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("mattarello=info,tower_http=info"));
     let registry = tracing_subscriber::registry().with(filter);
     match env {
         AppEnv::Production => registry.with(tracing_subscriber::fmt::layer().json()).init(),

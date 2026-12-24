@@ -21,7 +21,6 @@ export class Thread {
   /** Dos filas de `POINTS` texeles RGBA: posición y grosor; normal. */
   readonly data = new Float32Array(POINTS * 8);
   radius = 0.1;
-  ink = 0;
   /** Parte del hilo que se ve, de 0 a 1. */
   drawn = 1;
   pointer: { x: number; y: number } | null = null;
@@ -43,7 +42,6 @@ export class Thread {
     const { from, to, mix } = pose;
     const eased = smoothstep(mix);
     this.radius = from.radius + (to.radius - from.radius) * eased;
-    this.ink = from.ink + (to.ink - from.ink) * smoothstep(mix * 1.6 - 0.3);
     const h = Math.min(dt, 1 / 30);
     const { position, velocity, target } = this;
     for (let i = 0; i < POINTS; i++) {

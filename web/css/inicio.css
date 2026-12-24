@@ -1,51 +1,74 @@
-/* Portada */
+/* Portada. Mide un poco menos que la ventana: el rodillo descansa sobre su borde. */
 .portada {
-  position: relative; min-height: 100svh; display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: end; gap: 2rem 4vw;
-  padding: 0 var(--margen) clamp(1.6rem, 5svh, 3.4rem);
+  position: relative; min-height: 92svh; display: grid; grid-template: auto auto 1fr / repeat(12, 1fr); column-gap: 1.6vw; align-items: end;
+  padding: 5.4rem var(--margen) clamp(3.6rem, 11svh, 6.4rem);
 }
 .portada > * { position: relative; z-index: var(--capa-texto); }
-.portada__firma { position: absolute; z-index: 0; inset: 12svh 9vw auto; }
+.portada__nombre { display: contents; }
+.portada__casa { position: relative; z-index: var(--capa-texto); grid-area: 1 / 1 / 2 / 9; font-size: clamp(2.8rem, 6.6vw, 8.4rem); font-stretch: 84%; line-height: 0.95; letter-spacing: -0.02em; }
+.portada__firma { position: absolute; z-index: 0; inset: 24svh 8vw auto; color: #f2b85a; }
 .con-escena .portada__firma .firma { display: none; }
-.portada__frase { max-width: none; font: 34 clamp(2.1rem, 3.7vw, 4.4rem)/1.02 var(--titulo); font-stretch: 104%; letter-spacing: -0.015em; }
-.portada__lado p { max-width: 21em; margin-bottom: 1.1rem; }
-.portada__punta { align-self: end; padding: 0.6rem 0; }
+.portada__lugar { grid-area: 1 / 10 / 2 / 13; align-self: start; display: grid; padding-top: 0.9rem; }
+.portada__frase { grid-area: 3 / 1 / 4 / 7; max-width: none; font: 34 clamp(1.7rem, 2.7vw, 3.2rem)/1.06 var(--titulo); letter-spacing: -0.01em; }
+.portada__lado { grid-area: 3 / 8 / 4 / 13; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.portada__lado p { max-width: 21em; }
+.portada__lado .boton { flex: none; }
 
-/* Qué quiere decir */
-.definicion { height: 300svh; }
-.definicion__fija { position: sticky; z-index: var(--capa-texto); top: 0; height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 0 13vw; }
+/* 01. El rodillo pasa y estira cada renglón. */
+.rodillo { height: 330svh; }
+/* Bajo la escena y sobre las cuerdas: la madera tapa las letras mientras las aplasta. */
+.rodillo__fija { position: sticky; z-index: var(--capa-foto); top: 0; height: 100svh; display: grid; grid-template: 1fr auto / minmax(0, 1fr); align-items: center; padding: 9svh var(--margen) 4rem; }
+.rodillo .masa { padding-right: 5vw; font-size: clamp(3rem, min(9vw, 17svh), 12rem); }
+.rodillo .masa--lista :is(.masa__linea, .masa__parte) { color: var(--fondo); transition: color 0.2s; }
+.rodillo .masa--lista .masa--hecha, .rodillo .masa--hecha .masa__parte { color: var(--tinta); }
+.tecnica { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; border-top: 1px solid var(--linea); }
+.tecnica div { grid-column: span 3; display: flex; gap: 0.9em; padding-top: 0.7rem; }
+.tecnica dt { opacity: 0.68; }
 
-/* De dónde viene */
-.origen { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; padding: 24svh var(--margen) 12svh; }
-.origen__texto { position: relative; z-index: var(--capa-texto); grid-column: 1 / 7; grid-row: 1; align-self: center; }
-.origen__texto p { max-width: 27em; margin-top: 1.4rem; font-size: 1.12rem; }
-.origen__manos { z-index: var(--capa-foto); grid-column: 8 / 13; grid-row: 1; aspect-ratio: 2 / 3; }
-.origen__yemas { grid-column: 2 / 6; grid-row: 2; margin-top: 10svh; }
-.origen__pueblo { grid-column: 6 / 13; grid-row: 2; align-self: end; margin-top: 34svh; }
-
-.origen figcaption { position: relative; z-index: var(--capa-texto); }
-.origen .tiras { z-index: var(--capa-foto); }
+/* 02. La masa */
+.amasado { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; padding: 20svh var(--margen) 14svh; }
+.amasado .tiras, .chitarra .tiras, .sala .tiras { z-index: var(--capa-foto); }
+.amasado__alta { grid-column: 8 / 13; grid-row: 1; aspect-ratio: 4 / 5; }
+.amasado__texto { position: relative; z-index: var(--capa-texto); grid-column: 1 / 7; grid-row: 1; align-self: end; padding-bottom: 12svh; }
+.amasado__texto .titulo { font-size: clamp(2.8rem, 6.4vw, 8rem); }
+.amasado__texto p { max-width: 25em; margin: 1.6rem 0 0 calc((100% + 1.6vw) / 6); font-size: 1.12rem; }
+.amasado__franja { grid-column: 1 / -1; grid-row: 2; margin: 16svh calc(var(--margen) * -1) 0; }
+.amasado__franja .tiras { aspect-ratio: 21 / 8; }
+.amasado__franja figcaption { padding-left: var(--margen); }
+.amasado__rodillo { grid-column: 9 / 12; grid-row: 3; margin-top: -9vw; }
+.amasado__rodillo .tiras { z-index: 2; aspect-ratio: 4 / 5; }
 
 /* La película */
 .pelicula { height: 270svh; margin-top: 6svh; }
 .pelicula__fija { position: sticky; z-index: 4; top: 0; height: 100svh; }
-.pelicula__rendija { position: relative; height: 100%; overflow: hidden; background: #16070c; }
+.pelicula__rendija { position: relative; height: 100%; overflow: hidden; background: var(--noche); }
 .con-escena .pelicula__rendija { clip-path: inset(49.9% 0); }
 .pelicula__bucle { width: 100%; height: 100%; object-fit: cover; }
 .pelicula__titulo {
-  position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: 1rem 3vw;
-  padding: 26svh var(--margen) clamp(1.5rem, 5svh, 3.2rem); color: var(--burrata); background: linear-gradient(transparent, rgb(22 7 12 / 0.82));
+  position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 3vw;
+  padding: 26svh var(--margen) 4rem; color: var(--blanco); background: linear-gradient(transparent, rgb(13 17 48 / 0.86));
 }
-.pelicula__titulo h2 { font-size: clamp(3rem, 7vw, 8.6rem); font-stretch: 100%; line-height: 0.9; }
+.pelicula__titulo h2 { grid-column: 1 / -1; font-size: clamp(3.4rem, 14.4vw, 19rem); font-stretch: 104%; line-height: 0.8; letter-spacing: -0.03em; white-space: nowrap; }
+.pelicula__titulo p { margin-top: 1rem; }
 .cine { width: min(92vw, 150svh); max-width: none; padding: 0; border: 0; background: none; }
 .cine video { width: 100%; max-height: 82svh; background: #000; }
 .cine .boton { margin-top: 0.9rem; }
-.cine::backdrop { background: rgb(22 7 12 / 0.93); }
+.cine::backdrop { background: rgb(13 17 48 / 0.94); }
 
-/* Por metros */
+/* 03. La chitarra */
+.chitarra { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; min-height: 210svh; padding: 24svh var(--margen) 18svh; touch-action: pan-y; }
+.chitarra .masa { position: relative; z-index: var(--capa-texto); grid-column: 1 / -1; font-size: clamp(3rem, 8.6vw, 11rem); }
+.chitarra__texto { position: relative; z-index: var(--capa-texto); grid-column: 1 / 6; grid-row: 2; display: grid; align-content: start; justify-items: start; gap: 1.6rem; margin-top: 14svh; }
+.chitarra__grande, .sala__grande { font: 34 clamp(1.7rem, 2.6vw, 3.1rem)/1.14 var(--titulo); }
+.chitarra__toca { padding-top: 1rem; border-top: 1px solid var(--linea); }
+.chitarra__manos { grid-column: 6 / 9; grid-row: 2; margin-top: 16svh; aspect-ratio: 1 / 2; align-self: start; }
+.chitarra__cortar { grid-column: 2 / 6; grid-row: 3; margin-top: -12svh; aspect-ratio: 4 / 5; }
+
+/* 04. Por metros */
 .metros { height: 560svh; }
 .metros__fija {
   position: sticky; z-index: var(--capa-foto); top: 0; height: 100svh; overflow: hidden; display: flex; flex-direction: column;
-  justify-content: space-between; gap: 2svh; padding: 11svh 0 4svh;
+  justify-content: space-between; gap: 2svh; padding: 11svh 0 3.6rem;
 }
 .metros__cabeza { display: grid; grid-template-columns: 1.15fr auto 1fr; align-items: end; gap: 1rem 4vw; padding: 0 var(--margen); }
 .metros__cabeza .titulo { font-size: clamp(2.2rem, 3.9vw, 4.6rem); }
@@ -54,76 +77,104 @@
 .medida { position: relative; display: grid; justify-items: start; cursor: pointer; }
 .medida input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .medida__cifra {
-  font: 34 clamp(3.6rem, 13svh, 7.6rem)/0.8 var(--titulo); font-stretch: 60%; transition: font-stretch 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), color var(--rapido);
+  font: 40 clamp(3.6rem, 13svh, 7.6rem)/0.8 var(--titulo); font-stretch: 60%; color: var(--fondo);
+  transition: font-stretch 0.45s cubic-bezier(0.2, 0.9, 0.2, 1), color var(--rapido);
 }
 .medida__precio { margin-top: 0.7rem; }
 .medida:hover .medida__cifra { font-stretch: 90%; }
-.medida input:checked ~ .medida__cifra { font-stretch: 150%; color: var(--yema); }
-.medida input:checked ~ .medida__precio { text-decoration: underline; text-decoration-color: var(--yema); text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
+.medida input:checked ~ .medida__cifra { font-stretch: 150%; color: var(--tinta); }
+.medida input:checked ~ .medida__precio { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
 .medida:has(:focus-visible) { outline: 3px solid; outline-offset: 6px; }
 
-.recorrido { display: flex; align-items: flex-start; width: max-content; padding: 0 var(--margen); will-change: transform; }
-.plato { width: clamp(13rem, 24vw, 48svh); margin-right: 4.2vw; overflow: hidden; transition: width 0.55s cubic-bezier(0.3, 0.8, 0.2, 1), margin 0.55s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.25s; }
-.plato > * { width: clamp(13rem, 24vw, 48svh); }
-.plato--fuera { width: 0; margin-right: 0; opacity: 0; visibility: hidden; }
+.recorrido { --plato: clamp(13rem, 24vw, 48svh); display: flex; align-items: flex-start; width: max-content; padding: 0 var(--margen); will-change: transform; }
+.plato { flex: none; width: var(--plato); margin-right: 4.2vw; overflow: hidden; transition: width 0.55s cubic-bezier(0.3, 0.8, 0.2, 1), margin 0.55s cubic-bezier(0.3, 0.8, 0.2, 1), opacity 0.25s; }
+.plato > * { width: var(--plato); }
+.plato.plato--fuera { width: 0; margin-right: 0; opacity: 0; visibility: hidden; }
 .plato__foto { height: min(44svh, 30vw); min-height: 15rem; }
-.plato__foto picture, .plato__foto picture img { height: 100%; }
-.plato__metro { margin-top: 1.1rem; font-size: 0.9rem; color: var(--yema); }
-.plato h3 { margin: 0.2rem 0 0.5rem; font-size: 1.75rem; }
+.plato__metro { margin-top: 1.1rem; }
+.plato h3 { margin: 0.3rem 0 0.5rem; font-size: 1.75rem; }
 .plato__texto { font-size: 0.95rem; line-height: 1.42; }
-.recorrido__final { display: grid; justify-items: start; align-content: center; gap: 1rem; width: 34vw; min-height: 44svh; padding-left: 5vw; }
+.recorrido__final { flex: none; display: grid; justify-items: start; align-content: center; gap: 1rem; width: 34vw; min-height: 44svh; padding-left: 5vw; }
 .recorrido__final p { font: 34 clamp(2rem, 3.6vw, 4.2rem)/1 var(--titulo); }
-.recorrido--manual { width: 100%; overflow-x: auto; }
-.recorrido--manual > * { flex: none; }
 
-/* La sala */
-.sala { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; padding: 26svh var(--margen) 30svh; }
-.sala .masa { position: relative; z-index: var(--capa-texto); grid-column: 1 / -1; margin-bottom: 9svh; }
-.sala .tiras { z-index: var(--capa-foto); }
-.sala__roja { grid-column: 1 / 7; grid-row: 2 / 4; aspect-ratio: 3 / 4; align-self: start; }
-.sala__texto { position: relative; z-index: var(--capa-texto); grid-column: 8 / 13; grid-row: 2; display: grid; align-content: center; gap: 1.4rem; min-height: 60svh; }
-.sala__grande { font: 34 clamp(1.7rem, 2.6vw, 3.1rem)/1.12 var(--titulo); }
-.sala__cava { grid-column: 5 / 13; grid-row: 4; margin-top: 14svh; aspect-ratio: 3 / 2; }
-.sala__copa { grid-column: 2 / 5; grid-row: 5; margin-top: -16svh; aspect-ratio: 2 / 3; }
-.sala__vinos { position: relative; z-index: var(--capa-texto); grid-column: 6 / 11; grid-row: 5; align-self: center; margin-top: 8svh; }
-.sala__vinos p { margin-top: 1.3rem; }
+/* Con el dedo: los platos se deslizan y encajan. */
+.metros--dedo { height: auto; }
+.metros--dedo .metros__fija { position: relative; height: auto; min-height: 100svh; justify-content: center; gap: 5svh; }
+.metros--dedo .recorrido { width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margen); scrollbar-width: none; will-change: auto; }
+.metros--dedo .plato { scroll-snap-align: start; }
+.metros--dedo .recorrido__final { scroll-snap-align: end; }
+
+/* 05. La mesa */
+.sala { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.6vw; padding: 24svh var(--margen) 26svh; }
+/* Las letras son una ventana a la sala. */
+.sala__titulo {
+  position: relative; z-index: var(--capa-texto); grid-column: 1 / -1; margin-inline: calc(var(--margen) * -0.4); font-size: 15.6vw; font-weight: 74; font-stretch: 146%; line-height: 0.92; letter-spacing: -0.045em; white-space: nowrap;
+  color: transparent; background: linear-gradient(rgb(118 24 38 / 0.6) 0 0), url("/static/img/sala-roja-1200.webp") 50% 42% / 118% auto; -webkit-background-clip: text; background-clip: text;
+}
+.sala__texto { position: relative; z-index: var(--capa-texto); grid-column: 8 / 13; grid-row: 2; display: grid; align-content: center; gap: 1.4rem; margin-top: 10svh; }
+.sala__roja { grid-column: 3 / 7; grid-row: 2; margin-top: 8svh; aspect-ratio: 3 / 4; }
+.sala__cava { grid-column: 5 / 13; grid-row: 3; margin: 12svh calc(var(--margen) * -1) 0 0; aspect-ratio: 2; }
+.sala__copa { grid-column: 3 / 5; grid-row: 3 / 5; margin-top: 30svh; aspect-ratio: 1 / 2; align-self: start; }
+.sala__vinos { position: relative; z-index: var(--capa-texto); grid-column: 6 / 13; grid-row: 4; margin-top: 9svh; }
+.sala__vinos p { max-width: 27em; margin: 1.3rem 0 0 calc((100% + 1.6vw) / 6); }
+.sala__pueblo { grid-column: 1 / -1; margin: 18svh calc(var(--margen) * -1) 0; }
+.sala__pueblo .tiras { aspect-ratio: 21 / 8; }
+.sala__pueblo figcaption { display: flex; justify-content: space-between; gap: 2rem; padding-inline: var(--margen); }
 
 @media (max-width: 800px) {
-  .portada { grid-template-columns: 1fr auto; align-content: end; gap: 1.4rem 1rem; }
-  .portada__firma { inset: 24svh 5vw auto; }
-  .portada__frase, .portada__lado { grid-column: 1 / -1; }
-  .portada__frase { font-size: 2.6rem; }
-  .portada__lado { grid-column: 1; }
-  .portada__punta { max-width: 5.5em; text-align: right; }
+  .portada { grid-template: auto auto 1fr auto / 1fr; padding-top: 5rem; padding-bottom: 4rem; }
+  .portada__casa { grid-area: 1 / 1; font-size: 3.4rem; line-height: 0.92; }
+  .portada__casa span { display: block; }
+  .portada__lugar { grid-area: 2 / 1; max-width: 9em; }
+  .portada__firma { inset: 46svh auto auto 100%; width: 66svh; transform: translate(-50%, -50%) translateX(-24vw) rotate(-90deg); }
+  .portada__frase { grid-area: 3 / 1; align-self: end; max-width: 7em; font-size: 1.75rem; }
+  .portada__lado { grid-area: 4 / 1; display: grid; justify-items: start; gap: 1.1rem; margin-top: 1.1rem; }
+  .portada__lado p { max-width: 15em; font-size: 0.95rem; }
 
-  .definicion__fija { padding: 0 var(--margen); }
-  .masa { font-size: 3.6rem; line-height: 1.04; }
+  .masa, .chitarra .masa { font-size: 3.6rem; line-height: 1; }
+  .rodillo { height: 260svh; }
+  .rodillo .masa { padding-right: 1rem; font-size: min(3.7rem, 7.6svh); line-height: 0.98; }
+  .tecnica { grid-template-columns: 1fr 1fr; padding-bottom: 1rem; }
+  .tecnica div { grid-column: auto; display: grid; }
 
-  .origen { padding-top: 16svh; }
-  .origen__texto { grid-column: 1 / -1; }
-  .origen__manos { grid-column: 4 / 13; grid-row: 2; margin-top: 8svh; }
-  .origen__yemas { grid-column: 1 / 10; grid-row: 3; }
-  .origen__pueblo { grid-column: 1 / -1; grid-row: 4; margin-top: 10svh; }
+  .amasado { padding-top: 14svh; }
+  .amasado__texto { grid-column: 1 / -1; padding: 0; }
+  .amasado__texto p { margin-left: 0; }
+  .amasado__alta { grid-column: 3 / 13; grid-row: 2; margin: 9svh calc(var(--margen) * -1) 0 0; }
+  .amasado__franja { grid-row: 3; margin-top: 10svh; }
+  .amasado__franja .tiras { aspect-ratio: 16 / 9; }
+  .amasado__rodillo { grid-column: 1 / 8; grid-row: 4; margin-top: 8svh; }
 
   .pelicula__titulo { grid-template-columns: 1fr; justify-items: start; padding-top: 34svh; }
+  .pelicula__titulo h2 { font-size: 16.4vw; }
+
+  .chitarra { min-height: 0; padding-block: 16svh 14svh; }
+  .chitarra__texto { grid-column: 1 / 10; margin-top: 7svh; }
+  .chitarra__manos { grid-column: 8 / 13; grid-row: 3; margin-top: 26svh; }
+  .chitarra__cortar { grid-column: 1 / 8; grid-row: 3; margin: 9svh 0 0 calc(var(--margen) * -1); align-self: start; }
 
   .metros__fija { padding-top: 5.2rem; }
   .metros__cabeza { grid-template-columns: 1fr; gap: 1.1rem; }
   .medidas { justify-content: space-between; }
   .medida__cifra { font-size: 3.6rem; }
   .metros__nota { font-size: 0.95rem; }
-  .plato, .plato > * { width: 62vw; }
-  .plato { margin-right: 9vw; }
-  .plato--fuera { width: 0; margin-right: 0; }
-  .plato__foto { height: 34svh; min-height: 0; }
-  .recorrido__final { width: 88vw; min-height: 34svh; }
+  .recorrido { --plato: 68vw; }
+  .plato { margin-right: 6vw; }
+  .plato__foto { height: 40svh; min-height: 0; }
+  .recorrido__final { width: 80vw; min-height: 40svh; }
 
-  .sala { padding-block: 16svh 20svh; }
-  .sala__roja, .sala__cava { grid-column: 1 / -1; grid-row: auto; }
-  .sala__texto { grid-column: 1 / -1; grid-row: auto; min-height: 0; padding: 12svh 0; }
-  .sala__cava { margin-top: 0; }
-  .sala__copa { grid-column: 1 / 8; grid-row: auto; margin-top: 8svh; }
-  .sala__vinos { grid-column: 1 / -1; grid-row: auto; }
+  .sala { padding-block: 16svh 18svh; }
+  .sala__titulo { font-size: 16.6vw; }
+  .sala__texto { grid-column: 1 / -1; margin-top: 6svh; }
+  .sala__roja { grid-column: 1 / 11; grid-row: 3; margin: 8svh 0 0 calc(var(--margen) * -1); }
+  .sala__cava { grid-column: 1 / -1; grid-row: 4; margin: 8svh calc(var(--margen) * -1) 0; }
+  .sala__copa { grid-column: 9 / 13; grid-row: 5; margin-top: 8svh; }
+  .sala__vinos { grid-column: 1 / 9; grid-row: 5; align-self: end; margin: 0; }
+  .sala__vinos p { margin-left: 0; }
+  .sala__vinos .titulo { font-size: 1.9rem; }
+  .sala__pueblo { margin-top: 12svh; }
+  .sala__pueblo .tiras { aspect-ratio: 16 / 9; }
+  .sala__pueblo figcaption { display: grid; gap: 0; }
 }
 
 @media (max-height: 640px) and (min-width: 801px) {
@@ -133,10 +184,20 @@
 
 /* Sin animaciones todo queda a la vista y se recorre a mano. */
 @media (prefers-reduced-motion: reduce) {
-  .definicion, .pelicula, .metros { height: auto; }
-  .definicion__fija { position: relative; height: auto; padding-block: 14svh; }
-  .pelicula__fija, .metros__fija { position: relative; }
-  .metros__fija { height: auto; gap: 6svh; padding-block: 14svh; }
+  .rodillo, .pelicula, .metros { height: auto; }
+  .rodillo__fija { position: relative; height: auto; gap: 10svh; padding-block: 14svh; }
+  .rodillo .masa--lista :is(.masa__linea, .masa__parte) { color: var(--tinta); }
+  .pelicula__fija { position: relative; }
   .con-escena .pelicula__rendija { clip-path: none; }
-  .plato { transition: none; }
+  .plato, .menu__enlaces a, .menu__fotos img { transition: none; }
+}
+
+/* Sin JavaScript nada queda fijo ni escondido: se baja y se desliza. */
+@media (scripting: none) {
+  main > [data-tono] { background: var(--fondo) var(--grano); color: var(--tinta); }
+  .rodillo, .pelicula, .metros { height: auto; }
+  .pelicula { margin-top: 0; }
+  .rodillo__fija, .pelicula__fija, .metros__fija { position: relative; }
+  .recorrido { width: 100%; overflow-x: auto; }
+  .pelicula__titulo .boton, .chitarra__toca, .medidas input { display: none; }
 }
