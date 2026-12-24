@@ -16,12 +16,11 @@ use subtle::ConstantTimeEq;
 use super::{
     AppState,
     error::{AppError, PageError},
-    security::is_same_site,
     view::{ReservationView, euros, people},
 };
 use crate::{
     domain::{Service, Status, calendar, room},
-    store::{Reservation, WaitingEntry},
+    store::{Reservation, StoreError, WaitingEntry},
 };
 
 const USER: &str = "admin";
@@ -43,6 +42,30 @@ fn is_admin(headers: &HeaderMap, password: &str) -> bool {
         .unwrap_or_default();
     // Comparación de tiempo constante: no revela cuántos caracteres acertó.
     given.ct_eq(format!("{USER}:{password}").as_bytes()).into()
+}
+
+/// Lo que necesita `panel/base.html`.
+pub struct PanelShell {
+    pub css: String,
+    pub title: String,
+    pub today: Date,
+    pub query: String,
+}
+
+impl PanelShell {
+    pub fn new(state: &AppState, title: &str) -> Self {
+        Self {
+            css: state.assets.url("app.css"),
+            title: title.to_owned(),
+            today: calendar::now().date(),
+            query: String::new(),
+        }
+    }
+
+    pub fn searching(mut self, query: String) -> Self {
+        self.query = query;
+        self
+    }
 }
 
 struct Shift {
@@ -70,21 +93,33 @@ impl Shift {
     }
 }
 
-struct Waiting {
-    entry: WaitingEntry,
-    people: String,
+/// Alguien en la lista de espera, listo para mostrarse.
+pub struct Waiting {
+    pub entry: WaitingEntry,
+    pub people: String,
+    pub day: String,
+}
+
+impl From<WaitingEntry> for Waiting {
+    fn from(entry: WaitingEntry) -> Self {
+        Self { people: people(entry.party), day: calendar::long_date(entry.date), entry }
+    }
 }
 
 #[derive(Template)]
-#[template(path = "admin.html")]
-struct AdminPage {
-    css: String,
+#[template(path = "panel/day.html")]
+struct DayPage {
+    shell: PanelShell,
     date: Date,
-    title: String,
     previous: Date,
     next: Date,
-    today: Date,
+    /// Si el horario de la casa abre ese día.
     open: bool,
+    closable: bool,
+    /// El motivo, si se cerró desde aquí.
+    closure: Option<String>,
+    /// Reservas que siguen en pie: si el día se cierra, hay que llamarlas.
+    active: usize,
     shifts: Vec<Shift>,
     waiting: Vec<Waiting>,
     statuses: [Status; 4],
@@ -101,16 +136,21 @@ pub async fn day(
 ) -> Result<Html<String>, PageError> {
     let today = calendar::now().date();
     let date = query?.0.fecha.unwrap_or(today);
-    let (reservations, waiting) = tokio::try_join!(state.store.reservations_on(date), state.store.waitlist_on(date))?;
-    let page = AdminPage {
-        css: state.assets.url("app.css"),
-        title: calendar::long_date(date),
+    let (reservations, waiting, closure) = tokio::try_join!(
+        state.store.reservations_on(date),
+        state.store.waitlist_on(date),
+        state.store.closure_on(date)
+    )?;
+    let page = DayPage {
+        closable: calendar::is_open(date) && date >= today,
+        shell: PanelShell::new(&state, &calendar::long_date(date)),
         previous: date.saturating_sub(1.day()),
         next: date.saturating_add(1.day()),
-        today,
         open: calendar::is_open(date),
+        closure,
+        active: reservations.iter().filter(|saved| saved.status.holds_table()).count(),
         shifts: [Service::Comida, Service::Cena].into_iter().filter_map(|it| Shift::new(it, &reservations)).collect(),
-        waiting: waiting.into_iter().map(|entry| Waiting { people: people(entry.party), entry }).collect(),
+        waiting: waiting.into_iter().map(Waiting::from).collect(),
         statuses: Status::ALL,
         date,
     };
@@ -125,17 +165,48 @@ pub struct StatusForm {
 pub async fn set_status(
     State(state): State<AppState>,
     Path(code): Path<String>,
-    headers: HeaderMap,
     Form(form): Form<StatusForm>,
 ) -> Result<Redirect, PageError> {
-    if !is_same_site(&headers, &state.config.base_url) {
-        return Err(AppError::CrossSite.into());
-    }
     let saved = state.store.set_status(&code, form.status).await.map_err(|error| match error {
-        crate::store::StoreError::Full => AppError::Invalid("Esa mesa ya se dio a otra reserva."),
+        StoreError::Full => AppError::Invalid("Esa mesa ya se dio a otra reserva."),
         other => other.into(),
     })?;
-    Ok(Redirect::to(&format!("/admin?fecha={}", saved.booking.date)))
+    Ok(back_to(saved.booking.date))
+}
+
+fn back_to(date: Date) -> Redirect {
+    Redirect::to(&format!("/admin?fecha={date}"))
+}
+
+#[derive(Deserialize)]
+pub struct ClosureForm {
+    reason: String,
+}
+
+/// Cierra un día. Las reservas que ya había no se tocan: alguien tiene que
+/// llamar a esas personas, y el panel lo recuerda.
+pub async fn close_day(
+    State(state): State<AppState>,
+    Path(date): Path<Date>,
+    Form(form): Form<ClosureForm>,
+) -> Result<Redirect, PageError> {
+    let reason = form.reason.trim();
+    if !(1..=80).contains(&reason.chars().count()) {
+        return Err(AppError::Invalid("Escribe el motivo del cierre, en 80 caracteres o menos.").into());
+    }
+    state.store.close_day(date, reason).await?;
+    tracing::info!(%date, "día cerrado desde el panel");
+    Ok(back_to(date))
+}
+
+pub async fn open_day(State(state): State<AppState>, Path(date): Path<Date>) -> Result<Redirect, PageError> {
+    state.store.open_day(date).await?;
+    tracing::info!(%date, "día abierto desde el panel");
+    Ok(back_to(date))
+}
+
+pub async fn leave_waitlist(State(state): State<AppState>, Path(id): Path<i64>) -> Result<Redirect, PageError> {
+    Ok(back_to(state.store.leave_waitlist(id).await?))
 }
 
 #[cfg(test)]

@@ -1,6 +1,7 @@
 //! Persistencia en `SQLite`.
 
 mod bookings;
+mod closures;
 mod waitlist;
 
 use std::{str::FromStr, time::Duration};
@@ -15,12 +16,17 @@ pub use waitlist::WaitingEntry;
 /// Sin 0/O ni 1/I/L: los códigos se leen en voz alta y se copian a mano.
 const CODE_ALPHABET: &[u8] = b"23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
+/// Resultados que enseña una búsqueda.
+const MAX_FOUND: usize = 50;
+
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
     #[error("no existe")]
     NotFound,
     #[error("no queda mesa a esa hora")]
     Full,
+    #[error("ese día está cerrado")]
+    Closed,
     #[error("un dato guardado no se puede leer: {0}")]
     Corrupt(String),
     #[error(transparent)]

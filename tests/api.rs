@@ -266,6 +266,93 @@ async fn the_panel_needs_the_password_and_escapes_notes() {
     assert!(!html.contains("<ventana>"), "la nota se muestra como texto");
 }
 
+/// Un envío desde el panel, con su clave.
+async fn panel(app: &Router, path: &str, site: &str, form: &'static str) -> Response<Body> {
+    let request = Request::post(path)
+        .header(header::AUTHORIZATION, format!("Basic {}", STANDARD.encode(format!("admin:{PASSWORD}"))))
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .header("sec-fetch-site", site);
+    send(app, request.body(Body::from(form)).expect("solicitud")).await
+}
+
+async fn see_panel(app: &Router, path: &str) -> String {
+    let credentials = format!("Basic {}", STANDARD.encode(format!("admin:{PASSWORD}")));
+    let request = Request::get(path).header(header::AUTHORIZATION, credentials);
+    text(send(app, request.body(Body::empty()).expect("solicitud")).await).await
+}
+
+#[tokio::test]
+async fn a_day_closed_from_the_panel_takes_no_bookings() {
+    let app = app().await;
+    let date = open_day(&app, 2, "sette").await;
+    send(&app, booking("antes", &request(&date, 2, "20:00"))).await;
+    let state = async || {
+        let days = body(get(&app, "/api/calendario?party=2&menu=sette").await).await;
+        days.as_array().expect("lista").iter().find(|day| day["date"] == *date).expect("el día")["state"].clone()
+    };
+
+    let close = format!("/admin/dias/{date}/cerrar");
+    assert_eq!(panel(&app, &close, "cross-site", "reason=Obras").await.status(), StatusCode::FORBIDDEN);
+    assert_eq!(panel(&app, &close, "same-origin", "reason=+").await.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(state().await, "libre");
+    assert_eq!(panel(&app, &close, "same-origin", "reason=Obras").await.status(), StatusCode::SEE_OTHER);
+    assert_eq!(state().await, "cerrado");
+    assert_eq!(body(get(&app, &format!("/api/horas?date={date}&party=2&menu=sette")).await).await, json!([]));
+    assert_eq!(send(&app, booking("despues", &request(&date, 2, "20:00"))).await.status(), StatusCode::CONFLICT);
+    let page = see_panel(&app, &format!("/admin?fecha={date}")).await;
+    assert!(page.contains("Obras") && page.contains("Queda una reserva en pie"));
+
+    panel(&app, &format!("/admin/dias/{date}/abrir"), "same-origin", "").await;
+    assert_eq!(state().await, "libre");
+    assert_eq!(send(&app, booking("reabierto", &request(&date, 2, "20:00"))).await.status(), StatusCode::CREATED);
+}
+
+#[tokio::test]
+async fn personal_data_can_be_found_corrected_and_erased() {
+    let app = app().await;
+    // Ocho personas: solo cabe una reserva, así se ve que la mesa vuelve.
+    let date = open_day(&app, 8, "sette").await;
+    let saved = body(send(&app, booking("datos", &request(&date, 8, "20:00"))).await).await;
+    let (code, url) = (saved["code"].as_str().expect("código"), saved["url"].as_str().expect("dirección"));
+    assert!(see_panel(&app, "/admin/buscar?q=ROSSI").await.contains(code));
+    assert!(see_panel(&app, "/admin/buscar?q=marco").await.contains("No hay nadie"));
+    assert_eq!(get(&app, "/admin/buscar?q=ana").await.status(), StatusCode::UNAUTHORIZED);
+
+    let edit = format!("/admin/reservas/{code}/datos");
+    let wrong = panel(&app, &edit, "same-origin", "name=Ana+Bianchi&email=ana&phone=%2B39+085+000+0012&notes=").await;
+    assert_eq!(wrong.status(), StatusCode::UNPROCESSABLE_ENTITY);
+    let page = text(wrong).await;
+    assert!(page.contains("Escribe un correo") && page.contains("Ana Bianchi"), "conserva lo escrito");
+    let right = "name=Ana+Bianchi&email=ana%40ejemplo.com&phone=%2B39+085+000+0012&notes=";
+    assert_eq!(panel(&app, &edit, "same-origin", right).await.status(), StatusCode::SEE_OTHER);
+    assert!(text(get(&app, url).await).await.contains("Ana Bianchi"));
+
+    let erase = format!("/admin/reservas/{code}/borrar");
+    assert_eq!(panel(&app, &erase, "cross-site", "").await.status(), StatusCode::FORBIDDEN);
+    assert_eq!(panel(&app, &erase, "same-origin", "").await.status(), StatusCode::SEE_OTHER);
+    assert_eq!(get(&app, url).await.status(), StatusCode::NOT_FOUND);
+    assert!(see_panel(&app, "/admin/buscar?q=bianchi").await.contains("No hay nadie"));
+    assert_eq!(send(&app, booking("otra", &request(&date, 8, "20:00"))).await.status(), StatusCode::CREATED);
+}
+
+#[tokio::test]
+async fn people_leave_the_waitlist_once_called() {
+    let app = app().await;
+    let date = open_day(&app, 2, "sette").await;
+    let wait = json!({ "party": 4, "date": date, "name": "Luis Peña", "email": "luis@ejemplo.com", "phone": "+505 8888 0000" });
+    let join = Request::post("/api/espera")
+        .header(header::CONTENT_TYPE, "application/json")
+        .header("sec-fetch-site", "same-origin")
+        .body(Body::from(wait.to_string()))
+        .expect("solicitud");
+    send(&app, join).await;
+    assert!(see_panel(&app, "/admin/buscar?q=pena").await.contains("Luis Peña"));
+    let leave = panel(&app, "/admin/espera/1/quitar", "same-origin", "").await;
+    assert_eq!(leave.headers()[header::LOCATION], format!("/admin?fecha={date}"));
+    assert!(!see_panel(&app, &format!("/admin?fecha={date}")).await.contains("Luis"));
+    assert_eq!(panel(&app, "/admin/espera/1/quitar", "same-origin", "").await.status(), StatusCode::NOT_FOUND);
+}
+
 #[tokio::test]
 async fn unknown_addresses_answer_in_the_right_format() {
     let app = app().await;

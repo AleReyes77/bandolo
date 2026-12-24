@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{{ shell.title }} | Panel de La Casa del Mattarello</title>
+  <link rel="icon" href="/static/img/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ shell.css }}">
+</head>
+<body class="panel" data-tono="harina">
+  <header class="panel__cabeza">
+    <h1>{{ shell.title }}</h1>
+    <nav aria-label="Panel">
+      {% block days %}{% endblock %}
+      <a href="/admin?fecha={{ shell.today }}">Hoy</a>
+    </nav>
+    {% block picker %}{% endblock %}
+    <form action="/admin/buscar" role="search"><label>Buscar <input type="search" name="q" value="{{ shell.query }}" placeholder="Nombre, teléfono o código" required minlength="2"></label> <button>Buscar</button></form>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

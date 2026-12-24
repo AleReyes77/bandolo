@@ -1,0 +1,26 @@
+{% extends "panel/base.html" %}
+{% block days %}<a href="/admin?fecha={{ day }}">Volver al {{ it.date }}</a>{% endblock %}
+{% block content %}
+<p class="panel__vacio">{{ it.status.label() }}: {{ it.date }}, de {{ it.start }} a {{ it.end }}. {{ it.people }}, {{ it.menu.metres() }} metros{% if it.pairing %} con maridaje{% endif %}, mesa {{ it.table }}. {{ it.total }}. Código {{ it.code }}.</p>
+<section>
+  <h2>Corregir los datos</h2>
+  {% if !errors.is_empty() %}
+  <ul class="panel__errores" role="alert">{% for error in errors %}<li>{{ error.message }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form class="panel__datos" method="post" action="/admin/reservas/{{ it.code }}/datos">
+    <label>Nombre <input name="name" value="{{ form.name }}" required maxlength="80"></label>
+    <label>Correo <input name="email" type="email" value="{{ form.email }}" required maxlength="254"></label>
+    <label>Teléfono <input name="phone" type="tel" value="{{ form.phone }}" required maxlength="24"></label>
+    <label>Nota <textarea name="notes" rows="3" maxlength="400">{{ form.notes }}</textarea></label>
+    <button>Guardar</button>
+  </form>
+</section>
+<section>
+  <h2>Borrar los datos</h2>
+  <details class="panel__cierre">
+    <summary>Borrar esta reserva</summary>
+    <p>Se borran el nombre, el correo, el teléfono y la nota, y se suelta la mesa. No se puede deshacer.</p>
+    <form method="post" action="/admin/reservas/{{ it.code }}/borrar"><button>Borrar para siempre</button></form>
+  </details>
+</section>
+{% endblock %}

@@ -6,7 +6,7 @@ use axum::{extract::FromRequestParts, http::request::Parts};
 use jiff::{Zoned, civil::Date};
 use serde::Serialize;
 
-use super::AppState;
+use super::{AppState, error::AppError};
 use crate::{
     domain::{
         Block, Menu, Service, booking, calendar,
@@ -51,10 +51,17 @@ impl<S: Sync> FromRequestParts<S> for Arrival {
 }
 
 impl Shell {
-    pub fn new(state: &AppState, page: &'static str, path: &str, title: &str, description: &str) -> Self {
+    pub async fn new(
+        state: &AppState,
+        page: &'static str,
+        path: &str,
+        title: &str,
+        description: &str,
+    ) -> Result<Self, AppError> {
         let base = &state.config.base_url;
         let now = calendar::now();
-        Self {
+        let closed = state.store.closure_on(now.date()).await?.is_some();
+        Ok(Self {
             css: state.assets.url("app.css"),
             js: state.assets.url("app.js"),
             title: title.to_owned(),
@@ -64,9 +71,9 @@ impl Shell {
             page,
             indexed: true,
             arrival: false,
-            today: calendar::today_line(now.date()),
+            today: if closed { calendar::CLOSED_TODAY.into() } else { calendar::today_line(now.date()) },
             time: format!("{:02}:{:02}", now.hour(), now.minute()),
-        }
+        })
     }
 
     pub fn arriving(mut self, Arrival(arrival): Arrival) -> Self {
@@ -142,6 +149,11 @@ pub fn day(date: Date, party: u8, menu: Menu, taken: &Taken, now: &Zoned) -> Day
     Day { date, label: calendar::long_date(date), state }
 }
 
+/// Un día que el personal cerró desde el panel.
+pub fn closed_day(date: Date) -> Day {
+    Day { date, label: calendar::long_date(date), state: DayState::Cerrado }
+}
+
 /// Una reserva lista para mostrarse.
 pub struct ReservationView {
     pub code: String,
@@ -208,8 +220,8 @@ pub fn menu_prices() -> Vec<MenuPrice> {
 }
 
 /// JSON apto para una etiqueta `<script>`: ningún `<` puede cerrarla.
-pub fn embed_json(value: &impl Serialize) -> Result<String, super::error::AppError> {
-    let json = serde_json::to_string(value).map_err(|error| super::error::AppError::Internal(error.into()))?;
+pub fn embed_json(value: &impl Serialize) -> Result<String, AppError> {
+    let json = serde_json::to_string(value).map_err(|error| AppError::Internal(error.into()))?;
     Ok(json.replace('<', "\\u003c"))
 }
 

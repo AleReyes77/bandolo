@@ -76,6 +76,12 @@ impl Review {
         contact
     }
 
+    fn notes(&mut self, notes: &str) -> String {
+        let notes = notes.trim().to_owned();
+        self.require(notes.chars().count() <= 400, "notes", "Resume la nota a 400 caracteres.");
+        notes
+    }
+
     fn party(&mut self, party: u8) {
         self.require((1..=MAX_PARTY).contains(&party), "party", "Las mesas son de 1 a 8 personas.");
     }
@@ -93,8 +99,7 @@ impl BookingRequest {
             self.time.parse().ok().filter(|block| calendar::arrivals(self.date, self.menu, now).contains(block));
         review.require(start.is_some(), "time", "Elige una de las horas disponibles.");
         let contact = review.contact(&self.name, &self.email, &self.phone);
-        let notes = self.notes.trim().to_owned();
-        review.require(notes.chars().count() <= 400, "notes", "Resume la nota a 400 caracteres.");
+        let notes = review.notes(&self.notes);
         review.finish()?;
         let start = start.ok_or_else(|| Rejection(Vec::new()))?;
         Ok(Booking {
@@ -112,6 +117,12 @@ impl BookingRequest {
 impl Booking {
     pub const fn total_cents(&self) -> u32 {
         total_cents(self.menu, self.pairing, self.party)
+    }
+
+    /// Si ya pasó la hora de llegada. `now` va en la hora de Italia.
+    pub fn has_started(&self, now: &Zoned) -> bool {
+        let minute = i32::from(now.hour()) * 60 + i32::from(now.minute());
+        (self.date, self.start.minutes()) <= (now.date(), minute)
     }
 }
 
@@ -150,6 +161,26 @@ impl WaitRequest {
         let contact = review.contact(&self.name, &self.email, &self.phone);
         review.finish()?;
         Ok(Waiting { party: self.party, date: self.date, contact })
+    }
+}
+
+/// Datos corregidos desde el panel, cuando alguien llama para cambiarlos.
+#[derive(Debug, Clone, Deserialize)]
+pub struct Correction {
+    pub name: String,
+    pub email: String,
+    pub phone: String,
+    #[serde(default)]
+    pub notes: String,
+}
+
+impl Correction {
+    pub fn review(&self) -> Result<(Contact, String), Rejection> {
+        let mut review = Review::default();
+        let contact = review.contact(&self.name, &self.email, &self.phone);
+        let notes = review.notes(&self.notes);
+        review.finish()?;
+        Ok((contact, notes))
     }
 }
 
@@ -270,6 +301,15 @@ mod tests {
         assert_eq!(fields(late.review(&now())), ["time"]);
         let monday = BookingRequest { date: date(2027, 3, 8), ..request() };
         assert_eq!(fields(monday.review(&now())), ["time"]);
+    }
+
+    #[test]
+    fn a_visit_starts_at_its_minute() {
+        let booking = request().review(&now()).expect("válida");
+        let at = |time: &str| format!("2027-03-{time}[Europe/Rome]").parse::<Zoned>().expect("fecha");
+        assert!(!booking.has_started(&at("05T20:29")));
+        assert!(booking.has_started(&at("05T20:30")) && booking.has_started(&at("05T20:45")));
+        assert!(booking.has_started(&at("06T09:00")) && !booking.has_started(&at("04T23:00")));
     }
 
     #[test]

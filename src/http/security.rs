@@ -4,10 +4,13 @@ use axum::{
     extract::{Request, State},
     http::{HeaderMap, HeaderName, HeaderValue, header},
     middleware::Next,
-    response::Response,
+    response::{IntoResponse, Response},
 };
 
-use super::AppState;
+use super::{
+    AppState,
+    error::{AppError, PageError},
+};
 
 /// Todo sale de este mismo sitio: sin CDN, sin código en línea.
 const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; script-src 'self'; style-src 'self'; \
@@ -51,6 +54,15 @@ pub fn is_same_site(headers: &HeaderMap, base_url: &str) -> bool {
         (None, Some(origin)) => origin == base_url,
         (None, None) => false,
     }
+}
+
+/// El navegador adjunta la clave del panel a cualquier envío, también a los que
+/// prepara otro sitio: por eso solo se aceptan los que salen de aquí.
+pub async fn own_writes(State(state): State<AppState>, request: Request, next: Next) -> Response {
+    if request.method().is_safe() || is_same_site(request.headers(), &state.config.base_url) {
+        return next.run(request).await;
+    }
+    PageError::from(AppError::CrossSite).into_response()
 }
 
 #[cfg(test)]

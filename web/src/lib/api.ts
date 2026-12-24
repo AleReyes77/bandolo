@@ -23,12 +23,24 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 const query = (values: Record<string, string>) => new URLSearchParams(values).toString();
 
-export const getDays = (party: string, menu: string, signal: AbortSignal) => request<Day[]>(`/api/calendario?${query({ party, menu })}`, { signal });
-export const getHours = (date: string, party: string, menu: string, signal: AbortSignal) => request<Hour[]>(`/api/horas?${query({ date, party, menu })}`, { signal });
+/** En la copia que se ve con Go Live no hay servidor que responda. */
+const preview = "vista" in document.body.dataset ? () => import("./preview") : null;
 
-export const post = <T>(url: string, data: unknown, key?: string) =>
-  request<T>(url, {
+export async function getDays(party: string, menu: string, signal: AbortSignal) {
+  if (preview) return (await preview()).days(menu);
+  return request<Day[]>(`/api/calendario?${query({ party, menu })}`, { signal });
+}
+
+export async function getHours(date: string, party: string, menu: string, signal: AbortSignal) {
+  if (preview) return (await preview()).hours(date, menu);
+  return request<Hour[]>(`/api/horas?${query({ date, party, menu })}`, { signal });
+}
+
+export async function post<T>(url: string, data: unknown, key?: string): Promise<T> {
+  if (preview) (await preview()).refuse();
+  return request<T>(url, {
     method: "POST",
     headers: { "content-type": "application/json", ...(key && { "idempotency-key": key }) },
     body: JSON.stringify(data),
   });
+}

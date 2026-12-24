@@ -7,6 +7,7 @@ mod error;
 mod ics;
 mod limit;
 mod pages;
+mod records;
 mod security;
 mod view;
 
@@ -80,7 +81,15 @@ pub fn app(config: Config, store: Store) -> anyhow::Result<Router> {
         .route_layer(middleware::from_fn_with_state(private_limit, limit::enforce));
     let admin = Router::new()
         .route("/admin", get(admin::day))
+        .route("/admin/buscar", get(records::search))
+        .route("/admin/dias/{date}/cerrar", post(admin::close_day))
+        .route("/admin/dias/{date}/abrir", post(admin::open_day))
+        .route("/admin/espera/{id}/quitar", post(admin::leave_waitlist))
+        .route("/admin/reservas/{code}", get(records::show))
         .route("/admin/reservas/{code}/estado", post(admin::set_status))
+        .route("/admin/reservas/{code}/datos", post(records::correct))
+        .route("/admin/reservas/{code}/borrar", post(records::erase))
+        .route_layer(middleware::from_fn_with_state(state.clone(), security::own_writes))
         .route_layer(middleware::from_fn_with_state(state.clone(), admin::require_password))
         .route_layer(middleware::from_fn(security::private))
         .route_layer(middleware::from_fn_with_state(admin_limit, limit::enforce));
@@ -125,7 +134,10 @@ pub fn app(config: Config, store: Store) -> anyhow::Result<Router> {
 /// La ruta que va al registro. El código de una reserva da acceso a ella, así
 /// que no se escribe; la consulta tampoco.
 fn public_path(path: &str) -> &str {
-    if path.starts_with("/reserva/") { "/reserva/…" } else { path }
+    [("/reserva/", "/reserva/…"), ("/admin/reservas/", "/admin/reservas/…")]
+        .into_iter()
+        .find_map(|(prefix, public)| path.starts_with(prefix).then_some(public))
+        .unwrap_or(path)
 }
 
 type Files = tower_http::set_header::SetResponseHeader<ServeDir, HeaderValue>;
@@ -134,4 +146,16 @@ fn files(folder: &std::path::Path, cache: &'static str) -> Files {
     use tower::Layer;
     let serve = ServeDir::new(folder).precompressed_br().precompressed_gzip().append_index_html_on_directories(false);
     SetResponseHeaderLayer::if_not_present(header::CACHE_CONTROL, HeaderValue::from_static(cache)).layer(serve)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::public_path;
+
+    #[test]
+    fn booking_codes_stay_out_of_the_log() {
+        assert_eq!(public_path("/reserva/ABCD2345/cancelar"), "/reserva/…");
+        assert_eq!(public_path("/admin/reservas/ABCD2345/estado"), "/admin/reservas/…");
+        assert_eq!(public_path("/carta"), "/carta");
+    }
 }

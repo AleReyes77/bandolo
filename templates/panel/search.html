@@ -1,0 +1,24 @@
+{% extends "panel/base.html" %}
+{% block content %}
+{% if too_short %}
+<p class="panel__vacio">Escribe al menos dos letras de un nombre, un correo, un teléfono o el código de la reserva.</p>
+{% else if reservations.is_empty() && waiting.is_empty() %}
+<p class="panel__vacio">No hay nadie con «{{ shell.query }}».</p>
+{% endif %}
+{% if !reservations.is_empty() %}
+<section>
+  <h2>Reservas</h2>
+  <ul>
+    {% for it in reservations %}
+    <li class="panel__{{ it.status.as_str() }}"><p><a href="/admin/reservas/{{ it.code }}"><b>{{ it.name }}</b></a>, {{ it.date }} a las {{ it.start }}, {{ it.people }}. {{ it.status.label() }}. <a href="tel:{{ it.phone }}">{{ it.phone }}</a></p></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if !waiting.is_empty() %}
+<section>
+  <h2>Lista de espera</h2>
+  <ul>{% for it in waiting %}{% include "panel/waiting.html" %}{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}
